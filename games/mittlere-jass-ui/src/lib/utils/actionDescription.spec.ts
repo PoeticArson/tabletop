@@ -8,8 +8,10 @@ import {
     type PlayCard
 } from '@tabletop/mittlere-jass'
 import { describeAction, describeRule, namedPlayers } from './actionDescription.js'
+import { cardNames } from './cardFaces.js'
 
-const names = { name: (playerId: string) => playerId.toUpperCase() }
+const names = { name: (playerId: string) => playerId.toUpperCase(), cards: cardNames('swiss') }
+const french = { ...names, cards: cardNames('french') }
 
 function play(cardId: string, metadata: PlayCard['metadata']): PlayCard {
     return {
@@ -31,6 +33,8 @@ function result(rule: ScoringRule, awards: [number, number][]): HandResult {
             playerId: `p${index}`,
             tricks: 4,
             points: 50,
+            pointCards: [],
+            lastTrick: false,
             sticks,
             potatoes
         }))
@@ -45,6 +49,13 @@ describe('describing a card played', () => {
         expect(describeAction(play('acorns-A', { trickWinnerId: 'b' }), names)).toBe(
             'A played A acorns; B won the trick'
         )
+    })
+
+    it('names the cards in the French style when it is chosen', () => {
+        expect(describeAction(play('roses-O', { trumpSet: Suit.Roses }), french)).toBe(
+            'A played Q hearts, making hearts trumps'
+        )
+        expect(describeAction(play('acorns-U', {}), french)).toBe('A played J clubs')
     })
 })
 

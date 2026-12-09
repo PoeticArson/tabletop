@@ -11,9 +11,9 @@ import {
     ScoringRule,
     type HandResult
 } from '@tabletop/mittlere-jass'
-import { shortCardName, SuitNames } from './cardFaces.js'
+import type { CardNames } from './cardFaces.js'
 
-export type Names = { name: (playerId: string) => string }
+export type Names = { name: (playerId: string) => string; cards: CardNames }
 
 const RuleNames: Readonly<Record<ScoringRule, string>> = {
     [ScoringRule.AllTricks]: 'won every trick',
@@ -37,8 +37,8 @@ export function describeRule(result: HandResult, names: Names): string {
     return `${namedPlayers(result).map(names.name).join(' and ')} ${RuleNames[result.rule]}`
 }
 
-export function trumpText(result: HandResult): string {
-    return result.trump === undefined ? 'no trumps' : `${SuitNames[result.trump]} trumps`
+export function trumpText(result: HandResult, cards: CardNames): string {
+    return result.trump === undefined ? 'no trumps' : `${cards.suit(result.trump)} trumps`
 }
 
 function award(sticks: number, potatoes: number): string {
@@ -55,7 +55,7 @@ export function describeHandResult(result: HandResult, names: Names): string {
                 `${names.name(player.playerId)} ${player.points}, ${award(player.sticks, player.potatoes)}`
         )
         .join('; ')
-    return `Hand over with ${trumpText(result)}: ${describeRule(result, names)} (${awards})`
+    return `Hand over with ${trumpText(result, names.cards)}: ${describeRule(result, names)} (${awards})`
 }
 
 // Describes an Action from its input and metadata alone.
@@ -67,10 +67,10 @@ export function describeAction(action: GameAction, names: Names): string | undef
                 ? `${names.name(action.metadata.dealerId)} dealt hand ${action.metadata.deal}`
                 : undefined
         case isPlayCard(action): {
-            const played = `${who} played ${shortCardName(action.cardId)}`
+            const played = `${who} played ${names.cards.short(action.cardId)}`
             const trump = action.metadata?.trumpSet
             const setTrump =
-                trump === undefined ? played : `${played}, making ${SuitNames[trump]} trumps`
+                trump === undefined ? played : `${played}, making ${names.cards.suit(trump)} trumps`
             const winner = action.metadata?.trickWinnerId
             return winner ? `${setTrump}; ${names.name(winner)} won the trick` : setTrump
         }

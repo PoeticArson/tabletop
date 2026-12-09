@@ -15,7 +15,14 @@ import {
 import * as Type from 'typebox'
 import { Compile } from 'typebox/compile'
 import { MachineState } from '../definition/states.js'
-import { Deck, LastTrickPoints, pointsOf, SuitSchema, type Suit } from '../components/cards.js'
+import {
+    cardPoints,
+    Deck,
+    LastTrickPoints,
+    pointsOf,
+    SuitSchema,
+    type Suit
+} from '../components/cards.js'
 import { PlayerHandScore, scoreHand, ScoringRuleSchema, type Pile } from './handScoring.js'
 import { HydratedMittlereJassPlayerState, MittlereJassPlayerState } from './playerState.js'
 import {
@@ -185,12 +192,13 @@ export class HydratedMittlereJassGameState
         return this.seats().map((playerId) => {
             const won = this.tricks.filter((trick) => trick.winnerId === playerId)
             const cardIds = won.flatMap((trick) => trick.plays.map((play) => play.cardId))
+            const lastTrick = playerId === lastWinnerId
             return {
                 playerId,
                 tricks: won.length,
-                points:
-                    pointsOf(cardIds, this.trump) +
-                    (playerId === lastWinnerId ? LastTrickPoints : 0)
+                points: pointsOf(cardIds, this.trump) + (lastTrick ? LastTrickPoints : 0),
+                pointCards: cardIds.filter((id) => cardPoints(id, this.trump) > 0),
+                lastTrick
             }
         })
     }

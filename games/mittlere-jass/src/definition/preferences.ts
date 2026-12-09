@@ -7,7 +7,10 @@ export const MittlereJassPreferences = Type.Object(
         handHighToLow: Type.Boolean(),
         // A won trick stays on the table until a card is led to the next, in place of clearing to
         // its winner's pile once it has been seen.
-        keepTricks: Type.Boolean()
+        keepTricks: Type.Boolean(),
+        // Swiss suits and indices (acorns, shields, roses, bells; Ober, Under), or the French ones
+        // familiar in North America (clubs, spades, hearts, diamonds; Queen, Jack).
+        cardStyle: Type.Union([Type.Literal('swiss'), Type.Literal('french')])
     },
     { additionalProperties: false }
 )
@@ -17,7 +20,7 @@ export type MittlereJassPreferences = Type.Static<typeof MittlereJassPreferences
 export const MittlereJassPreferenceDefinition = {
     title: {
         schema: MittlereJassPreferences,
-        defaults: { handHighToLow: false, keepTricks: false },
+        defaults: { handHighToLow: false, keepTricks: false, cardStyle: 'swiss' },
         version: 1
     }
 } satisfies TitlePreferenceDefinition<typeof MittlereJassPreferences>

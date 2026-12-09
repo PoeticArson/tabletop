@@ -1,6 +1,6 @@
 import * as Type from 'typebox'
 import { assertExists } from '@tabletop/common'
-import { HundredPoints } from '../components/cards.js'
+import { CardIdSchema, HundredPoints } from '../components/cards.js'
 
 // Pagat: the first rule that applies is scored, and only that one.
 export enum ScoringRule {
@@ -17,6 +17,9 @@ export type Pile = {
     readonly playerId: string
     readonly tricks: number
     readonly points: number
+    // The cards in the player's tricks that are worth points, kept for the hand's breakdown.
+    readonly pointCards: readonly string[]
+    readonly lastTrick: boolean
 }
 
 export type PlayerHandScore = Type.Static<typeof PlayerHandScore>
@@ -24,6 +27,8 @@ export const PlayerHandScore = Type.Object({
     playerId: Type.String(),
     tricks: Type.Integer({ minimum: 0 }),
     points: Type.Integer({ minimum: 0 }),
+    pointCards: Type.Array(CardIdSchema),
+    lastTrick: Type.Boolean(),
     sticks: Type.Integer({ minimum: 0 }),
     potatoes: Type.Integer({ minimum: 0 })
 })
@@ -83,6 +88,8 @@ function award(
             playerId: pile.playerId,
             tricks: pile.tricks,
             points: pile.points,
+            pointCards: [...pile.pointCards],
+            lastTrick: pile.lastTrick,
             ...(namedIds.includes(pile.playerId) ? named : others)
         }))
     }

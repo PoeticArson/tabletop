@@ -22,6 +22,27 @@
         />
         Don’t clear tricks
     </label>
+    <div class="style" role="radiogroup" aria-label="Card style">
+        <span>Cards</span>
+        <label title="Acorns, shields, roses and bells; Ober and Under">
+            <input
+                type="radio"
+                name="mittlere-jass-card-style"
+                checked={gameSession.cardStyle === 'swiss'}
+                onchange={() => gameSession.setCardStyle('swiss')}
+            />
+            Swiss
+        </label>
+        <label title="Clubs, spades, hearts and diamonds; Queen and Jack">
+            <input
+                type="radio"
+                name="mittlere-jass-card-style"
+                checked={gameSession.cardStyle === 'french'}
+                onchange={() => gameSession.setCardStyle('french')}
+            />
+            French
+        </label>
+    </div>
 </div>
 
 <style>
@@ -42,6 +63,12 @@
         letter-spacing: 0.12em;
         text-transform: uppercase;
         opacity: 0.7;
+    }
+
+    .style {
+        display: flex;
+        align-items: center;
+        gap: 6px;
     }
 
     label {

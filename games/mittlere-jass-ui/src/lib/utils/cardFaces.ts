@@ -1,39 +1,105 @@
 import { card, Rank, Suit } from '@tabletop/mittlere-jass'
 
-export const SuitNames: Readonly<Record<Suit, string>> = {
-    [Suit.Acorns]: 'acorns',
-    [Suit.Shields]: 'shields',
-    [Suit.Roses]: 'roses',
-    [Suit.Bells]: 'bells'
+// Swiss suits and indices, or the French ones familiar in North America.
+export type CardStyle = 'swiss' | 'french'
+
+const SuitNames: Readonly<Record<CardStyle, Readonly<Record<Suit, string>>>> = {
+    swiss: {
+        [Suit.Acorns]: 'acorns',
+        [Suit.Shields]: 'shields',
+        [Suit.Roses]: 'roses',
+        [Suit.Bells]: 'bells'
+    },
+    // The usual Swiss pairing of the two packs: acorns with clubs, shields with spades, roses with
+    // hearts and bells with diamonds.
+    french: {
+        [Suit.Acorns]: 'clubs',
+        [Suit.Shields]: 'spades',
+        [Suit.Roses]: 'hearts',
+        [Suit.Bells]: 'diamonds'
+    }
 }
 
-const RankNames: Readonly<Record<Rank, string>> = {
-    [Rank.Ace]: 'Ace',
-    [Rank.King]: 'King',
-    [Rank.Ober]: 'Ober',
-    [Rank.Under]: 'Under',
-    [Rank.Banner]: 'Banner',
-    [Rank.Nine]: '9',
-    [Rank.Eight]: '8',
-    [Rank.Seven]: '7',
-    [Rank.Six]: '6'
+const Indices: Readonly<Record<CardStyle, Readonly<Record<Rank, string>>>> = {
+    swiss: {
+        [Rank.Ace]: 'A',
+        [Rank.King]: 'K',
+        [Rank.Ober]: 'O',
+        [Rank.Under]: 'U',
+        [Rank.Banner]: '10',
+        [Rank.Nine]: '9',
+        [Rank.Eight]: '8',
+        [Rank.Seven]: '7',
+        [Rank.Six]: '6'
+    },
+    french: {
+        [Rank.Ace]: 'A',
+        [Rank.King]: 'K',
+        [Rank.Ober]: 'Q',
+        [Rank.Under]: 'J',
+        [Rank.Banner]: '10',
+        [Rank.Nine]: '9',
+        [Rank.Eight]: '8',
+        [Rank.Seven]: '7',
+        [Rank.Six]: '6'
+    }
 }
 
-// The index printed in a card's corner.
-export function rankLabel(cardId: string): string {
-    return card(cardId).rank
+const RankNames: Readonly<Record<CardStyle, Readonly<Record<Rank, string>>>> = {
+    swiss: {
+        [Rank.Ace]: 'Ace',
+        [Rank.King]: 'King',
+        [Rank.Ober]: 'Ober',
+        [Rank.Under]: 'Under',
+        [Rank.Banner]: 'Banner',
+        [Rank.Nine]: '9',
+        [Rank.Eight]: '8',
+        [Rank.Seven]: '7',
+        [Rank.Six]: '6'
+    },
+    french: {
+        [Rank.Ace]: 'Ace',
+        [Rank.King]: 'King',
+        [Rank.Ober]: 'Queen',
+        [Rank.Under]: 'Jack',
+        [Rank.Banner]: '10',
+        [Rank.Nine]: '9',
+        [Rank.Eight]: '8',
+        [Rank.Seven]: '7',
+        [Rank.Six]: '6'
+    }
 }
 
-// A card's spoken name, for its tooltip and accessible name: "Ober of roses".
-export function cardName(cardId: string): string {
-    const { suit, rank } = card(cardId)
-    return `${RankNames[rank]} of ${SuitNames[suit]}`
+// How cards, suits and ranks are written in one card style.
+export type CardNames = {
+    readonly style: CardStyle
+    // "roses", or "hearts".
+    suit(suit: Suit): string
+    // The index printed in a card's corner: "O", or "Q".
+    index(rank: Rank): string
+    // "Ober", or "Queen".
+    rank(rank: Rank): string
+    // A card's spoken name, for its tooltip and accessible name: "Ober of roses".
+    card(cardId: string): string
+    // A card in history and summaries, short: "O roses".
+    short(cardId: string): string
 }
 
-// A card in history and summaries, short: "O roses".
-export function shortCardName(cardId: string): string {
-    const { suit, rank } = card(cardId)
-    return `${rank} ${SuitNames[suit]}`
+export function cardNames(style: CardStyle): CardNames {
+    return {
+        style,
+        suit: (suit) => SuitNames[style][suit],
+        index: (rank) => Indices[style][rank],
+        rank: (rank) => RankNames[style][rank],
+        card: (cardId) => {
+            const { suit, rank } = card(cardId)
+            return `${RankNames[style][rank]} of ${SuitNames[style][suit]}`
+        },
+        short: (cardId) => {
+            const { suit, rank } = card(cardId)
+            return `${Indices[style][rank]} ${SuitNames[style][suit]}`
+        }
+    }
 }
 
 export function capitalized(text: string): string {

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { isDealHand } from '../actions/dealHand.js'
 import { isEndHand } from '../actions/endHand.js'
 import { isPlayCard } from '../actions/playCard.js'
-import { Deck, HandPoints, Suit } from '../components/cards.js'
+import { Deck, HandPoints, LastTrickPoints, pointsOf, Suit } from '../components/cards.js'
 import { MittlereJassGameStateValidator } from '../model/gameState.js'
 import { netScore } from '../model/playerState.js'
 import {
@@ -76,6 +76,19 @@ describe('a whole hand', () => {
             expect([player.sticks, player.potatoes]).toEqual([result?.sticks, result?.potatoes])
         }
         expect(session.state.roundManager.series).toHaveLength(2)
+    })
+
+    it('lists each player’s point cards and who took the last trick', () => {
+        const session = startTestGame()
+        playOutHand(session)
+        const ended = session.actions.find(isEndHand)
+        assert(ended?.metadata, 'The hand was scored')
+        const { trump, players } = ended.metadata
+        expect(players.filter((player) => player.lastTrick)).toHaveLength(1)
+        for (const player of players) {
+            const bonus = player.lastTrick ? LastTrickPoints : 0
+            expect(pointsOf(player.pointCards, trump) + bonus).toBe(player.points)
+        }
     })
 
     it('rejects a card that may not be played', () => {

@@ -1,15 +1,19 @@
 <script lang="ts">
     import type { Suit } from '@tabletop/mittlere-jass'
-    import { capitalized, SuitNames } from '$lib/utils/cardFaces.js'
+    import { getGameSession } from '$lib/model/sessionContext.svelte.js'
+    import { capitalized } from '$lib/utils/cardFaces.js'
     import SuitIcon from './SuitIcon.svelte'
 
     let { trump }: { trump: Suit | undefined } = $props()
+
+    const gameSession = getGameSession()
+    const names = $derived(gameSession.cardNames)
 </script>
 
 {#if trump}
-    <span class="trump" title="{SuitNames[trump]} are trumps">
-        <span class="icon"><SuitIcon suit={trump} /></span>
-        {capitalized(SuitNames[trump])} trumps
+    <span class="trump" title="{capitalized(names.suit(trump))} are trumps">
+        <span class="icon"><SuitIcon suit={trump} style={gameSession.cardStyle} /></span>
+        {capitalized(names.suit(trump))} trumps
     </span>
 {:else}
     <span class="trump none" title="The first player who cannot follow suit makes trumps"

@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { scoreHand, ScoringRule, type Pile } from './handScoring.js'
 
 function piles(...entries: [number, number][]): Pile[] {
-    return entries.map(([tricks, points], index) => ({ playerId: `p${index}`, tricks, points }))
+    return entries.map(([tricks, points], index) => ({
+        playerId: `p${index}`,
+        tricks,
+        points,
+        pointCards: [],
+        lastTrick: false
+    }))
 }
 
 function awards(score: ReturnType<typeof scoreHand>) {

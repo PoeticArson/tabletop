@@ -1,6 +1,6 @@
 <script lang="ts">
-    import { card } from '@tabletop/mittlere-jass'
-    import { cardName, rankLabel } from '$lib/utils/cardFaces.js'
+    import { card, Suit } from '@tabletop/mittlere-jass'
+    import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import SuitIcon from './SuitIcon.svelte'
 
     let {
@@ -17,9 +17,14 @@
         onclick?: () => void
     } = $props()
 
-    const label = $derived(cardName(cardId))
-    const rank = $derived(rankLabel(cardId))
+    const gameSession = getGameSession()
+    const names = $derived(gameSession.cardNames)
+    const style = $derived(gameSession.cardStyle)
+    const label = $derived(names.card(cardId))
+    const rank = $derived(names.index(card(cardId).rank))
     const suit = $derived(card(cardId).suit)
+    // French hearts and diamonds print their indices in red.
+    const red = $derived(style === 'french' && (suit === Suit.Roses || suit === Suit.Bells))
 
     // A card that cannot be chosen stays focusable, so the keyboard can still open it to look.
     function activate() {
@@ -40,15 +45,15 @@
     title={label}
     onclick={onclick ? activate : undefined}
 >
-    <span class="face" aria-hidden="true">
+    <span class="face" class:red aria-hidden="true">
         <span class="index">
             <span class="rank">{rank}</span>
-            <span class="small"><SuitIcon {suit} /></span>
+            <span class="small"><SuitIcon {suit} {style} /></span>
         </span>
-        <span class="pip"><SuitIcon {suit} /></span>
+        <span class="pip"><SuitIcon {suit} {style} /></span>
         <span class="index bottom">
             <span class="rank">{rank}</span>
-            <span class="small"><SuitIcon {suit} /></span>
+            <span class="small"><SuitIcon {suit} {style} /></span>
         </span>
     </span>
 </svelte:element>
@@ -90,6 +95,10 @@
         border: 1px solid #b9ae95;
         background: #f7f3ec;
         color: #2b2620;
+    }
+
+    .face.red {
+        color: #b3261e;
     }
 
     /* The corner index: rank over a small suit sign, kept at the left edge so an overlapped card

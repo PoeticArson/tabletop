@@ -1,6 +1,7 @@
 <script lang="ts">
     import { PlayerName } from '@tabletop/frontend-components'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
+    import RulesHelp from './RulesHelp.svelte'
     import TrumpChip from './TrumpChip.svelte'
 
     const gameSession = getGameSession()
@@ -28,6 +29,7 @@
         {#if gameSession.canUndo}
             <button type="button" class="undo" onclick={() => gameSession.undo()}>Undo</button>
         {/if}
+        <RulesHelp />
     </div>
 </div>
 

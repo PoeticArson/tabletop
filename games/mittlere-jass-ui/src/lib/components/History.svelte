@@ -6,7 +6,7 @@
     import HandSummary from './HandSummary.svelte'
 
     const gameSession = getGameSession()
-    const names = { name: (playerId: string) => gameSession.getPlayerName(playerId) }
+    const names = $derived(gameSession.names)
 
     const entries = $derived(historyEntries(gameSession.actions, names))
 

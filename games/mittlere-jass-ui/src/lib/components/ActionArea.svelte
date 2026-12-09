@@ -6,7 +6,7 @@
 
     const gameSession = getGameSession()
     const state = $derived(gameSession.gameState)
-    const names = { name: (playerId: string) => gameSession.getPlayerName(playerId) }
+    const names = $derived(gameSession.names)
     const turnPlayerId = $derived(state.activePlayerIds[0])
 
     // What led to the state on screen: in History View the step reached, otherwise the latest.

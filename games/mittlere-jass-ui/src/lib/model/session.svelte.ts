@@ -25,6 +25,8 @@ import { shownTrickOf, type ShownTrick } from '$lib/utils/trickMotion.js'
 import { scoreSheet, type ScoreSheet } from '$lib/utils/scoreSheet.js'
 import { sortHand } from '$lib/utils/handOrder.js'
 import { wonCardCount } from '$lib/utils/wonCards.js'
+import { cardNames, type CardNames, type CardStyle } from '$lib/utils/cardFaces.js'
+import type { Names } from '$lib/utils/actionDescription.js'
 import {
     pickedToPlay,
     pickToPlay,
@@ -48,6 +50,13 @@ export class MittlereJassGameSession extends GameSession<
     readonly handHighToLow: boolean = $derived(this.preferences.values.handHighToLow)
     // "Don't clear tricks": a won trick stays on the table until the next lead.
     readonly keepTricks: boolean = $derived(this.preferences.values.keepTricks)
+    // Swiss or French suits and indices, on the cards and in every text that names a card or suit.
+    readonly cardStyle: CardStyle = $derived(this.preferences.values.cardStyle)
+    readonly cardNames: CardNames = $derived(cardNames(this.cardStyle))
+    readonly names: Names = $derived({
+        name: (playerId: string) => this.getPlayerName(playerId),
+        cards: this.cardNames
+    })
 
     private readonly canAct = $derived(this.isPlayable && !this.isViewingHistory && this.isMyTurn)
 
@@ -163,6 +172,10 @@ export class MittlereJassGameSession extends GameSession<
 
     setKeepTricks(keep: boolean) {
         this.preferences.set({ keepTricks: keep })
+    }
+
+    setCardStyle(style: CardStyle) {
+        this.preferences.set({ cardStyle: style })
     }
 
     override async onGameStateChange(change: {

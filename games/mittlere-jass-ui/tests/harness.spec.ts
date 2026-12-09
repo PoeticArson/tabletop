@@ -57,3 +57,21 @@ test('centres the trick on a phone’s table', async ({ page }) => {
     const table = await centreOf('.table[data-drop-zone]')
     expect(Math.abs((await centreOf('.center')) - table)).toBeLessThan(1)
 })
+
+test('switches the cards between Swiss and French suits', async ({ page }) => {
+    await createGame(page)
+    const first = page.locator('.hand .card').first()
+    await expect(first).toHaveAttribute('aria-label', /acorns|shields|roses|bells/)
+    await page.getByLabel('French').check()
+    await expect(first).toHaveAttribute('aria-label', /clubs|spades|hearts|diamonds/)
+})
+
+test('shows the rules reminder from the header', async ({ page }) => {
+    await createGame(page)
+    await page.getByRole('button', { name: 'Rules reminder' }).click()
+    await expect(page.locator('#mittlere-jass-rules')).toBeVisible()
+    await expect(page.locator('#mittlere-jass-rules')).toContainText('Scoring a hand')
+    await page.keyboard.press('Escape')
+    await page.mouse.move(5, 500)
+    await expect(page.locator('#mittlere-jass-rules')).toBeHidden()
+})

@@ -15,6 +15,8 @@ function endHand(id: string, sticks: number[]): EndHand {
                 playerId: `p${index}`,
                 tricks: 4,
                 points: 50,
+                pointCards: [],
+                lastTrick: false,
                 sticks: count,
                 potatoes: count === 0 ? 2 : 0
             }))
