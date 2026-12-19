@@ -64,15 +64,13 @@ export class ViraGameInitializer
             auction: newAuction(dealerId),
             declarerExchanges: 0,
             exchangedIds: [],
-            consultingIds: [],
             surrendered: false,
             tricks: [],
             ledger: []
         })
 
-        // Pagat: each player puts one bet into the pool at the start.
+        // Sydgöken: the pool starts empty; everyone antes when a winner needs it.
         const hydrated = new HydratedViraGameState(viraState)
-        hydrated.ante()
         hydrated.dealHand(hydrated.getProtectedPrng().random)
         return hydrated
     }

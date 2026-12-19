@@ -90,25 +90,42 @@ export function surrenderOutcome(definition: ContractDefinition): Outcome {
     return definition.stock === StockUse.OpponentsOnly ? Outcome.Codille : Outcome.Simple
 }
 
-// The pool's betar shared out after the last deal: a third each, in pinnar, rounded down; the odd
-// pinnar go to the player with the lowest balance, or one at a time to those tied for it, in turn
-// order.
+// The pool's betar shared out after the last deal: a third each, in pinnar, rounded down. The odd
+// pinnar go to the lowest balance (Pagat), unless the Sydgöken club's rule applies because they
+// would lift that player out of last place: then two odd pinnar go one each to the two lowest, and
+// one odd pinne, when two players tie for lowest, goes to the third. Ties are ordered by turn.
 export function poolShares(
     poolBetar: number,
     balances: readonly { playerId: string; balance: number }[]
 ): Record<string, number> {
     const pinnar = poolBetar * PinnarPerBet
     const share = Math.floor(pinnar / balances.length)
-    const odd = pinnar - share * balances.length
     const shares: Record<string, number> = Object.fromEntries(
         balances.map(({ playerId }) => [playerId, share])
     )
-    const lowest = Math.min(...balances.map(({ balance }) => balance))
-    const losers = balances.filter(({ balance }) => balance === lowest)
-    for (let index = 0; index < odd; index++) {
-        const loser = losers[index % losers.length]
-        assertExists(loser, 'Someone has the lowest balance')
-        shares[loser.playerId] = (shares[loser.playerId] ?? 0) + 1
+    for (const playerId of oddPinnarRecipients(pinnar - share * balances.length, balances)) {
+        shares[playerId] = (shares[playerId] ?? 0) + 1
     }
     return shares
+}
+
+// One entry per odd pinne.
+function oddPinnarRecipients(
+    odd: number,
+    balances: readonly { playerId: string; balance: number }[]
+): string[] {
+    if (odd === 0) {
+        return []
+    }
+    const [last, secondLast, first] = balances
+        .map((entry, seat) => ({ ...entry, seat }))
+        .sort((a, b) => a.balance - b.balance || a.seat - b.seat)
+    assertExists(last, 'The pool is shared among three')
+    assertExists(secondLast, 'The pool is shared among three')
+    assertExists(first, 'The pool is shared among three')
+    const liftsLast = last.balance + odd > secondLast.balance
+    if (!liftsLast) {
+        return Array.from({ length: odd }, () => last.playerId)
+    }
+    return odd === 2 ? [last.playerId, secondLast.playerId] : [first.playerId]
 }

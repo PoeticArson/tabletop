@@ -1,6 +1,6 @@
 # Rules interpretations
 
-Vira follows the rules on Pagat (https://www.pagat.com/boston/vira.html) with the **bid table of the Stockholm Vira Society** (Stockholms Wirasällskap, adopted 1999), which Pagat reproduces. Where Pagat is silent, the Stockholm Society's own rules (http://www.brusdata.se/Vira/spelregler.htm, http://www.brusdata.se/Vira/Budtab.htm) and Sten Helmfrid's (http://vira.lyckans-talisman.se/Vira.html) settle the point, and the choices below are made where neither does.
+Vira follows the rules on Pagat (https://www.pagat.com/boston/vira.html) with the **bid table of the Stockholm Vira Society** (Stockholms Wirasällskap, adopted 1999), which Pagat reproduces. Where Pagat is silent, the Stockholm Society's own rules (http://www.brusdata.se/Vira/spelregler.htm, http://www.brusdata.se/Vira/Budtab.htm), Sten Helmfrid's (http://vira.lyckans-talisman.se/Vira.html) and Raymond Gallardo's summary of how the Sydgöken club plays (BoardGameGeek; the club runs the Swedish national tournaments) settle the point, and the choices below are made where none does.
 
 User rulings (2026-12-19) are marked **ruling**. Readings taken where the sources are silent are marked **proposed** until confirmed. Tests in `src/components/*.spec.ts`, `src/model/*.spec.ts` and `src/definition/*.spec.ts` cover each one.
 
@@ -9,10 +9,10 @@ User rulings (2026-12-19) are marked **ruling**. Readings taken where the source
 The game is built in passes (**ruling**). Bids that are not yet offered are simply absent from the bid ladder; the ranks of the bids that are offered are their Stockholm ranks, so later contracts slot in between them.
 
 1. **First pass:** begär, 7-, 8- and 9-spel; solo 6 to 12; vira; solo vira; solo petite and grande misär, their ouverte and ouverte royale forms; surrender.
-2. Turné, vingel and tringel; köpmisär.
+2. Turné, vingel and tringel; köpmisär; unnumbered bids, and raising a won Solo, Köpmisär or Gask to a higher one of its kind before going on (Gallardo's "upgrade"; **ruling**: not in the first pass).
 3. Gask; gök with its passing penalty.
 
-Not planned for now: the four-player table, unnumbered bids, aces low in misär, the Nivåvira and Isbergsvira variants.
+Not planned for now: the four-player table, aces low in misär (Sydgöken tournaments forbid it), the Nivåvira and Isbergsvira variants.
 
 ## Table and deal
 
@@ -25,7 +25,7 @@ Not planned for now: the four-player table, unnumbered bids, aces low in misär,
 
 - A set-up option for the number of rounds: 4, 8 or 12 rounds of three deals, so everyone deals equally (**ruling**; Pagat has no end of game).
 - Scores are kept in pinnar (1 bet = 8 pinnar), as each player's balance of chips won and lost, and the pool in betar beside them.
-- After the last deal the pool is shared out as Pagat says: each player takes a third of it, counted in pinnar and rounded down, and the odd one or two pinnar go to the player with the lowest balance (**ruling**). Players tied for lowest take them in turn order, one each (**proposed**).
+- After the last deal the pool is shared out: each player takes a third of it, counted in pinnar and rounded down, and the odd one or two pinnar go to the player with the lowest balance (Pagat), unless they would lift that player out of last place; then, by the Sydgöken club's rule, two odd pinnar go one each to the two lowest balances, and one odd pinne, when two players tie for lowest, goes to the third player (**ruling**). Drawing level is not leaving last place. A three-way tie is ordered by turn.
 - The highest balance wins; a tie for highest is a draw between those players.
 
 ## Bidding
@@ -34,19 +34,20 @@ Not planned for now: the four-player table, unnumbered bids, aces low in misär,
 - Each bid must be higher than the last. Jump bids are allowed.
 - **Equal bids.** A player may hold, that is bid the same as, the last bid if they come before its bidder in the order Forehand, the player on Forehand's left, the dealer. Otherwise they must bid higher.
 - **Colour.** A suit bid (begär, 7-, 8-, 9-spel, solo 6 to 12, vira, solo vira) is made plain, in colour or in Preference. The same bid in colour outranks it plain, and in Preference outranks it in colour; all three rank below the next contract in the table. In colour, the declarer must name Preference or Second Preference as trumps; in Preference, Preference.
-- Every bid names its exact contract. Unnumbered bids (a solo without its number) come in a later pass.
+- Every bid names its exact contract. Unnumbered bids come in a later pass.
 
 ## Exchange and surrender
 
 - **Begär, 7-, 8-, 9-spel.** The declarer names trumps, then discards any number of cards, none included, and draws as many from the top of the stock. Then they surrender, play, or, if cards remain in the stock, exchange again (omköp).
     - **Omköp.** Before exchanging again the declarer pays each opponent pinnar as for a simple loss in the trump named, but nothing to the pool. They keep the same trumps, discard at least one card and draw as many. Then they surrender or play.
 - **Vira.** The declarer picks up the whole stock, discards 13, names trumps, and surrenders or plays. The opponents do not exchange.
-- **Solo.** The declarer names trumps. **Solo misär.** In a petite misär the declarer discards one card and plays with 12; in a grande with 13.
+- **Solo.** The declarer names trumps, then surrenders or plays. **Solo misär.** In a petite misär the declarer discards one card and plays with 12; in a grande with 13. Then they surrender or play.
 - **The opponents' exchange.** When the declarer plays and cards remain in the stock, the opponent on the declarer's left discards any number of cards, up to the number left in the stock, and draws as many; then the other opponent does the same with what is left. Cards left in the stock stay unseen until the hand is over, and are then shown to everyone (**proposed**). Discards stay private to whoever made them.
-- **Open hands.** In an ouverte misär the declarer's hand is laid face up after the opponents' exchange, before the first lead. In an ouverte royale it is laid face up before the opponents' exchange; in solo grande misär ouverte royale the two opponents also see each other's hands from then on, the online form of "may consult and show each other their cards".
-- **Surrender.**
-    - After exchanging, the declarer may surrender instead of playing, for a simple loss: in the first exchange's columns after one exchange, in the second exchange's after omköp. The pinnar are at the rate of the trump named.
-    - A solo, which the declarer does not exchange in, may be surrendered when the declarer names trumps or, during play, whenever it is the declarer's turn (**proposed**; Pagat gives no moment). It costs a codille, with pinnar at the Common rate, or the Second Preference rate if bid in colour, or the Preference rate if bid in Preference (Stockholm: "Lagda solospel betalas som om spelföraren gått kodilj").
+- **Open hands.** In an ouverte misär the declarer's hand is laid face up after the opponents' exchange, before the first lead. In an ouverte royale it is laid face up before the opponents' exchange, and before the declarer decides whether to play. The opponents never see each other's hands: Pagat lets them consult in solo grande misär ouverte royale, but the Sydgöken tournaments do not (**ruling**).
+- **Surrender** is one decision, just before the opponents may exchange, or in vira, where they cannot, just before play (**ruling**, after Gallardo: "Before your opponents buy cards, you may surrender the hand"). There is no surrender once play has begun.
+    - A contract the declarer exchanged in (begär, the spel, vira) costs a simple loss: in the first exchange's columns, or after omköp in the second exchange's.
+    - A solo or solo misär costs a codille (Stockholm: "Lagda solospel betalas som om spelföraren gått kodilj").
+    - The pinnar are at the rate of the trumps named, as for a game played; misär has its one rate (**ruling**, after Gallardo: "You pay each opponent, in points, the number underneath the pawn". The Stockholm and Helmfrid rules instead pay a surrendered solo at the Common rate unless it was bid in colour).
 
 ## Play
 
@@ -61,4 +62,4 @@ Not planned for now: the four-player table, unnumbered bids, aces low in misär,
 Each contract has a row in the Stockholm table: betar to or from the pool for a game won, lost simply (one trick short; in misär, one trick taken) and lost codille (two or more short; in misär, two or more taken), in the first exchange and after omköp; and a number of pinnar for each trump category, Common, Second Preference and Preference (misär has only the Common column).
 
 - A declarer who wins takes the betar from the pool and the pinnar from **each** opponent. A declarer who loses pays the betar into the pool and the pinnar to **each** opponent. The pinnar are the same for a win, a simple loss and a codille (Helmfrid: "Förlusten i pinnar för spelföraren är lika stor vid bet som vid kodilj"). There is no bonus for overtricks.
-- **The pool.** Each player puts in one bet at the start. When a declarer wins more betar than the pool holds, each player puts in one more bet, as often as needed, before the declarer takes theirs (Helmfrid: "Om pullan råkar vara tom när någon går hem, måste alla spelarna åla på nytt").
+- **The pool** starts empty. When a declarer wins more betar than the pool holds, each player puts in one bet, as often as needed, before the declarer takes theirs (**ruling**, the Sydgöken club's practice; Pagat has everyone ante at the start). A loser's betar go into the pool whatever it holds.

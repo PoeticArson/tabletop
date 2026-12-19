@@ -32,11 +32,14 @@ function lastHandResult(session: TestSession) {
     return action?.metadata
 }
 
+const AllClubs = cards(Suit.Clubs, 'A', 'K', 'Q', 'J', '10', '9', '8', '7', '6', '5', '4', '3', '2')
+
 describe('a hand of begär', () => {
     it('names trumps, exchanges, plays, and lets the opponents exchange in turn', () => {
         const { session, forehand, middle, dealer } = suitedGame()
         forehandDeclares(session, { contract: Contract.Begar, colour: BidColour.Plain })
         expect(session.state.machineState).toBe(MachineState.NamingTrump)
+        expect(session.validActions(forehand)).toEqual([ActionType.NameTrump])
         session.act(forehand, ActionType.NameTrump, { suit: Suit.Hearts })
 
         expect(session.state.machineState).toBe(MachineState.Exchanging)
@@ -49,9 +52,11 @@ describe('a hand of begär', () => {
         expect(session.state.stockCount).toBe(10)
 
         expect(session.state.machineState).toBe(MachineState.Deciding)
-        expect(session.validActions(forehand)).toEqual(
-            expect.arrayContaining([ActionType.Stand, ActionType.Surrender, ActionType.Exchange])
-        )
+        expect(session.validActions(forehand)).toEqual([
+            ActionType.Stand,
+            ActionType.Surrender,
+            ActionType.Exchange
+        ])
         session.act(forehand, ActionType.Stand)
 
         expect(session.state.machineState).toBe(MachineState.OpponentsExchanging)
@@ -62,6 +67,7 @@ describe('a hand of begär', () => {
 
         expect(session.state.machineState).toBe(MachineState.Playing)
         expect(session.activePlayerId()).toBe(forehand)
+        expect(session.validActions(forehand)).toEqual([ActionType.PlayCard])
         playOut(session)
 
         const result = lastHandResult(session)
@@ -73,10 +79,11 @@ describe('a hand of begär', () => {
         // The hand stops at the sixth trick, which settles it.
         expect(result?.record.declarerTricks).toBe(6)
         expect(result?.unusedStock).toHaveLength(9)
-        // Each paid a bet into the pool to start: 3 betar.
+        // The pool was empty, so everyone anted a bet before Forehand took one.
+        expect(result?.record.antes).toBe(1)
         expect(session.balance(forehand)).toBe(-8 + 8 + 2)
-        expect(session.balance(middle)).toBe(-9)
-        expect(session.balance(dealer)).toBe(-9)
+        expect(session.balance(middle)).toBe(-8 - 1)
+        expect(session.balance(dealer)).toBe(-8 - 1)
         expect(session.state.pool).toBe(2)
         expect(session.state.machineState).toBe(MachineState.Bidding)
     })
@@ -88,14 +95,16 @@ describe('a hand of begär', () => {
         session.act(forehand, ActionType.Exchange, { cardIds: [] })
         session.act(forehand, ActionType.Surrender)
 
-        expect(lastHandResult(session)?.record.settlement).toEqual({
+        const record = lastHandResult(session)?.record
+        expect(record?.settlement).toEqual({
             outcome: 'simple',
             poolBetar: -1,
             pinnarPerOpponent: -1
         })
-        expect(session.balance(forehand)).toBe(-8 - 8 - 2)
-        expect(session.balance(middle)).toBe(-8 + 1)
-        expect(session.state.pool).toBe(4)
+        expect(record?.antes).toBe(0)
+        expect(session.balance(forehand)).toBe(-8 - 2)
+        expect(session.balance(middle)).toBe(1)
+        expect(session.state.pool).toBe(1)
     })
 
     it('pays the opponents for omköp, and a win after it takes nothing from the pool', () => {
@@ -108,9 +117,9 @@ describe('a hand of begär', () => {
             cardIds: cards(Suit.Hearts, '2', '3', '4', '5', '6')
         })
         expect(isExchange(omkop) && omkop.metadata?.omkopPinnar).toBe(1)
-        expect(session.balance(forehand)).toBe(-8 - 2)
-        expect(session.balance(middle)).toBe(-8 + 1)
-        expect(session.validActions(forehand)).not.toContain(ActionType.Exchange)
+        expect(session.balance(forehand)).toBe(-2)
+        expect(session.balance(middle)).toBe(1)
+        expect(session.validActions(forehand)).toEqual([ActionType.Stand, ActionType.Surrender])
 
         session.act(forehand, ActionType.Stand)
         opponentsKeepTheirCards(session)
@@ -119,12 +128,13 @@ describe('a hand of begär', () => {
         const record = lastHandResult(session)?.record
         expect(record?.secondExchange).toBe(true)
         expect(record?.settlement).toEqual({ outcome: 'won', poolBetar: 0, pinnarPerOpponent: 1 })
+        expect(record?.antes).toBe(0)
         expect(record?.changes).toEqual([
             { playerId: forehand, pinnar: 0 },
             { playerId: middle, pinnar: 0 },
             { playerId: dealer, pinnar: 0 }
         ])
-        expect(session.state.pool).toBe(3)
+        expect(session.state.pool).toBe(0)
     })
 
     it('needs at least one card for omköp', () => {
@@ -145,37 +155,18 @@ describe('a hand of begär', () => {
 })
 
 describe('a hand of vira', () => {
-    it('takes the whole stock, discards 13, names trumps, and plays without an exchange', () => {
+    it('takes the whole stock, discards 13, names trumps, then plays or surrenders', () => {
         const { session, forehand, middle } = suitedGame()
         forehandDeclares(session, { contract: Contract.Vira, colour: BidColour.Plain })
         expect(session.state.machineState).toBe(MachineState.Discarding)
         expect(session.hand(forehand)).toHaveLength(26)
         expect(session.state.stockCount).toBe(0)
 
-        session.act(forehand, ActionType.Discard, {
-            cardIds: cards(
-                Suit.Clubs,
-                'A',
-                'K',
-                'Q',
-                'J',
-                '10',
-                '9',
-                '8',
-                '7',
-                '6',
-                '5',
-                '4',
-                '3',
-                '2'
-            )
-        })
+        session.act(forehand, ActionType.Discard, { cardIds: AllClubs })
         expect(session.state.machineState).toBe(MachineState.NamingTrump)
         session.act(forehand, ActionType.NameTrump, { suit: Suit.Hearts })
-        expect(session.validActions(forehand)).toEqual(
-            expect.arrayContaining([ActionType.Stand, ActionType.Surrender])
-        )
-        expect(session.validActions(forehand)).not.toContain(ActionType.Exchange)
+        expect(session.state.machineState).toBe(MachineState.Deciding)
+        expect(session.validActions(forehand)).toEqual([ActionType.Stand, ActionType.Surrender])
         session.act(forehand, ActionType.Stand)
         expect(session.state.machineState).toBe(MachineState.Playing)
         playOut(session)
@@ -183,54 +174,61 @@ describe('a hand of vira', () => {
         const record = lastHandResult(session)?.record
         expect(record?.declarerTricks).toBe(13)
         expect(record?.settlement).toEqual({ outcome: 'won', poolBetar: 1, pinnarPerOpponent: 8 })
+        expect(session.balance(forehand)).toBe(-8 + 8 + 16)
         expect(session.balance(middle)).toBe(-8 - 8)
     })
 })
 
 describe('a solo', () => {
-    it('may be surrendered for a codille, paid at the Common rate when bid plain', () => {
-        const { session, forehand, middle } = suitedGame()
-        forehandDeclares(session, { contract: Contract.Solo9, colour: BidColour.Plain })
-        expect(session.validActions(forehand)).toEqual(
-            expect.arrayContaining([ActionType.NameTrump, ActionType.Surrender])
-        )
-        session.act(forehand, ActionType.Surrender)
-        expect(lastHandResult(session)?.record.settlement).toEqual({
-            outcome: 'codille',
-            poolBetar: -2,
-            pinnarPerOpponent: -2
-        })
-        expect(session.balance(middle)).toBe(-8 + 2)
-    })
-
-    it('pays a surrender at the Preference rate when bid in Preference', () => {
-        const { session, forehand } = suitedGame()
-        forehandDeclares(session, { contract: Contract.Solo9, colour: BidColour.Preference })
-        session.act(forehand, ActionType.Surrender)
-        expect(lastHandResult(session)?.record.settlement.pinnarPerOpponent).toBe(-8)
-    })
-
-    it('lets only the opponents exchange, and the declarer surrender on their turn in play', () => {
+    it('names trumps, then plays or surrenders before the opponents exchange', () => {
         const { session, forehand, middle } = suitedGame()
         forehandDeclares(session, { contract: Contract.Solo6, colour: BidColour.Plain })
+        expect(session.validActions(forehand)).toEqual([ActionType.NameTrump])
         session.act(forehand, ActionType.NameTrump, { suit: Suit.Hearts })
+        expect(session.state.machineState).toBe(MachineState.Deciding)
+        expect(session.validActions(forehand)).toEqual([ActionType.Stand, ActionType.Surrender])
+        session.act(forehand, ActionType.Stand)
+
         expect(session.state.machineState).toBe(MachineState.OpponentsExchanging)
         expect(session.activePlayerId()).toBe(middle)
         session.act(middle, ActionType.Exchange, { cardIds: cards(Suit.Spades, '2', '3') })
         opponentsKeepTheirCards(session)
-        expect(session.validActions(forehand)).toEqual([ActionType.PlayCard, ActionType.Surrender])
-        session.act(forehand, ActionType.PlayCard, { cardId: 'hearts-A' })
-        expect(session.validActions(middle)).toEqual([ActionType.PlayCard])
+        expect(session.validActions(forehand)).toEqual([ActionType.PlayCard])
+    })
+
+    it('surrenders for a codille, with pinnar at the rate of the trumps named', () => {
+        const { session, forehand, middle } = suitedGame()
+        forehandDeclares(session, { contract: Contract.Solo9, colour: BidColour.Plain })
+        session.act(forehand, ActionType.NameTrump, { suit: Suit.Hearts })
+        session.act(forehand, ActionType.Surrender)
+        expect(lastHandResult(session)?.record.settlement).toEqual({
+            outcome: 'codille',
+            poolBetar: -2,
+            pinnarPerOpponent: -8
+        })
+        expect(session.balance(forehand)).toBe(-16 - 16)
+        expect(session.balance(middle)).toBe(8)
+        expect(session.state.pool).toBe(2)
+    })
+
+    it('pays a surrender in Common trumps at the Common rate', () => {
+        const { session, forehand } = suitedGame()
+        forehandDeclares(session, { contract: Contract.Solo9, colour: BidColour.Plain })
+        session.act(forehand, ActionType.NameTrump, { suit: Suit.Clubs })
+        session.act(forehand, ActionType.Surrender)
+        expect(lastHandResult(session)?.record.settlement.pinnarPerOpponent).toBe(-2)
     })
 })
 
 describe('a solo misär', () => {
-    it('in petite ouverte royale discards one, lays the hand open, then the opponents exchange', () => {
+    it('in petite ouverte royale discards one and lays the hand open before deciding', () => {
         const { session, forehand, middle } = suitedGame()
         forehandDeclares(session, { contract: Contract.SoloPetiteMisarOuverteRoyale })
         expect(session.state.machineState).toBe(MachineState.Discarding)
         session.act(forehand, ActionType.Discard, { cardIds: cards(Suit.Hearts, 'A') })
         expect(session.state.shownHandId).toBe(forehand)
+        expect(session.state.machineState).toBe(MachineState.Deciding)
+        session.act(forehand, ActionType.Stand)
         expect(session.state.machineState).toBe(MachineState.OpponentsExchanging)
         expect(session.activePlayerId()).toBe(middle)
         opponentsKeepTheirCards(session)
@@ -249,6 +247,8 @@ describe('a solo misär', () => {
     it('in grande ouverte lays the hand open after the opponents exchange', () => {
         const { session, forehand } = suitedGame()
         forehandDeclares(session, { contract: Contract.SoloGrandeMisarOuverte })
+        expect(session.state.machineState).toBe(MachineState.Deciding)
+        session.act(forehand, ActionType.Stand)
         expect(session.state.machineState).toBe(MachineState.OpponentsExchanging)
         expect(session.state.shownHandId).toBeUndefined()
         opponentsKeepTheirCards(session)
@@ -256,10 +256,18 @@ describe('a solo misär', () => {
         expect(session.state.machineState).toBe(MachineState.Playing)
     })
 
-    it('in grande ouverte royale lets the opponents consult', () => {
-        const { session, middle, dealer } = suitedGame()
-        forehandDeclares(session, { contract: Contract.SoloGrandeMisarOuverteRoyale })
-        expect(session.state.consultingIds).toEqual([middle, dealer])
+    it('surrenders before the opponents exchange for a codille at its one rate', () => {
+        const { session, forehand, middle } = suitedGame()
+        forehandDeclares(session, { contract: Contract.SoloPetiteMisar })
+        session.act(forehand, ActionType.Discard, { cardIds: cards(Suit.Hearts, 'A') })
+        expect(session.validActions(forehand)).toEqual([ActionType.Stand, ActionType.Surrender])
+        session.act(forehand, ActionType.Surrender)
+        expect(lastHandResult(session)?.record.settlement).toEqual({
+            outcome: 'codille',
+            poolBetar: -2,
+            pinnarPerOpponent: -2
+        })
+        expect(session.balance(middle)).toBe(2)
     })
 
     it('ends a petite misär when the declarer has played their twelfth card', () => {
@@ -292,11 +300,12 @@ describe('a solo misär', () => {
                     '2'
                 )
             ],
-            cards(Suit.Clubs, 'A', 'K', 'Q', 'J', '10', '9', '8', '7', '6', '5', '4', '3', '2')
+            AllClubs
         )
         const [forehand = '', middle = ''] = seats(session)
         forehandDeclares(session, { contract: Contract.SoloPetiteMisar })
         session.act(forehand, ActionType.Discard, { cardIds: cards(Suit.Hearts, '8') })
+        session.act(forehand, ActionType.Stand)
         opponentsKeepTheirCards(session)
         playOut(session)
 
@@ -310,37 +319,25 @@ describe('a solo misär', () => {
 })
 
 describe('the pool', () => {
-    it('is topped up by everyone when it cannot pay a winner', () => {
+    it('starts empty', () => {
+        const session = startTestGame()
+        expect(session.state.pool).toBe(0)
+        for (const player of session.state.players) {
+            expect(player.balance).toBe(0)
+        }
+    })
+
+    it('takes a loser’s betar without anyone anteing', () => {
         const { session, forehand, middle } = suitedGame()
         session.edit((state) => {
             state.pool = 0
         })
         forehandDeclares(session, { contract: Contract.Vira, colour: BidColour.Plain })
-        session.act(forehand, ActionType.Discard, {
-            cardIds: cards(
-                Suit.Clubs,
-                'A',
-                'K',
-                'Q',
-                'J',
-                '10',
-                '9',
-                '8',
-                '7',
-                '6',
-                '5',
-                '4',
-                '3',
-                '2'
-            )
-        })
-        session.act(forehand, ActionType.NameTrump, { suit: Suit.Hearts })
-        session.act(forehand, ActionType.Stand)
-        playOut(session)
-        const record = lastHandResult(session)?.record
-        expect(record?.antes).toBe(1)
-        expect(session.state.pool).toBe(2)
-        expect(session.balance(forehand)).toBe(-8 - 8 + 8 + 16)
-        expect(session.balance(middle)).toBe(-8 - 8 - 8)
+        session.act(forehand, ActionType.Discard, { cardIds: AllClubs })
+        session.act(forehand, ActionType.NameTrump, { suit: Suit.Spades })
+        session.act(forehand, ActionType.Surrender)
+        expect(lastHandResult(session)?.record.antes).toBe(0)
+        expect(session.state.pool).toBe(1)
+        expect(session.balance(middle)).toBe(2)
     })
 })

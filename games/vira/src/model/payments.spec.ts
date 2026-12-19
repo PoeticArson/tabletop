@@ -85,21 +85,34 @@ describe('settlement', () => {
 })
 
 describe('sharing the pool', () => {
-    it('gives a third each and the odd pinnar to the lowest balance', () => {
-        const shares = poolShares(4, [
-            { playerId: 'a', balance: 10 },
-            { playerId: 'b', balance: -30 },
-            { playerId: 'c', balance: -12 }
+    function share(poolBetar: number, a: number, b: number, c: number) {
+        return poolShares(poolBetar, [
+            { playerId: 'a', balance: a },
+            { playerId: 'b', balance: b },
+            { playerId: 'c', balance: c }
         ])
-        expect(shares).toEqual({ a: 10, b: 12, c: 10 })
+    }
+
+    it('gives a third each and the odd pinnar to the lowest balance', () => {
+        // 4 betar are 32 pinnar: 10 each and 2 over.
+        expect(share(4, 10, -30, -12)).toEqual({ a: 10, b: 12, c: 10 })
+        // 5 betar are 40 pinnar: 13 each and 1 over.
+        expect(share(5, 10, -30, -12)).toEqual({ a: 13, b: 14, c: 13 })
     })
 
-    it('shares the odd pinnar among those tied lowest, in turn order', () => {
-        const shares = poolShares(4, [
-            { playerId: 'a', balance: -5 },
-            { playerId: 'b', balance: 9 },
-            { playerId: 'c', balance: -5 }
-        ])
-        expect(shares).toEqual({ a: 11, b: 10, c: 11 })
+    it('splits two odd pinnar between the two lowest when both would lift the last', () => {
+        expect(share(4, 10, -13, -12)).toEqual({ a: 10, b: 11, c: 11 })
+    })
+
+    it('gives both odd pinnar to the last when that only draws level', () => {
+        expect(share(4, 10, -14, -12)).toEqual({ a: 10, b: 12, c: 10 })
+    })
+
+    it('gives one odd pinne to the leader when two tie for last', () => {
+        expect(share(5, -5, 9, -5)).toEqual({ a: 13, b: 14, c: 13 })
+    })
+
+    it('shares nothing from an empty pool', () => {
+        expect(share(0, 3, -3, 0)).toEqual({ a: 0, b: 0, c: 0 })
     })
 })

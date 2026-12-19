@@ -9,8 +9,9 @@ import { toOpponentsExchange } from './transitions.js'
 
 type DecidingAction = HydratedStand | HydratedSurrender | HydratedExchange
 
-// Pagat: after exchanging the declarer plays, surrenders or, while part of the stock remains,
-// exchanges again (omköp).
+// Just before the opponents may buy, or before play when they cannot, the declarer plays or
+// surrenders; after a first exchange in begär or a spel, while part of the stock remains, they may
+// instead exchange again (omköp).
 export class DecidingStateHandler implements MachineStateHandler<
     DecidingAction,
     HydratedViraGameState

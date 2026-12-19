@@ -11,7 +11,7 @@ export function afterAuction(state: HydratedViraGameState): MachineState {
     if (definition.kind === 'suit') {
         return MachineState.NamingTrump
     }
-    return state.discardsDue() > 0 ? MachineState.Discarding : beforeOpponentsExchange(state)
+    return state.discardsDue() > 0 ? MachineState.Discarding : beforeDeciding(state)
 }
 
 export function afterTrump(state: HydratedViraGameState): MachineState {
@@ -21,22 +21,21 @@ export function afterTrump(state: HydratedViraGameState): MachineState {
         case StockUse.WholeStock:
             return MachineState.Deciding
         case StockUse.OpponentsOnly:
-            return beforeOpponentsExchange(state)
+            return beforeDeciding(state)
     }
 }
 
-// Vira names trumps after discarding; a petite misär goes on to the opponents' exchange.
+// Vira names trumps after discarding; a petite misär goes on towards the opponents' exchange.
 export function afterDiscard(state: HydratedViraGameState): MachineState {
     return state.definition().stock === StockUse.WholeStock
         ? MachineState.NamingTrump
-        : beforeOpponentsExchange(state)
+        : beforeDeciding(state)
 }
 
-// Pagat: an ouverte royale hand is laid face up before the opponents exchange.
-function beforeOpponentsExchange(state: HydratedViraGameState): MachineState {
-    return state.exposure() === Exposure.Royale
-        ? MachineState.ShowingHand
-        : toOpponentsExchange(state)
+// Pagat: an ouverte royale hand is laid face up before the opponents exchange, so before the
+// declarer decides whether to play.
+function beforeDeciding(state: HydratedViraGameState): MachineState {
+    return state.exposure() === Exposure.Royale ? MachineState.ShowingHand : MachineState.Deciding
 }
 
 export function toOpponentsExchange(state: HydratedViraGameState): MachineState {
@@ -51,7 +50,7 @@ function afterOpponentsExchange(state: HydratedViraGameState): MachineState {
 }
 
 export function afterShowingHand(state: HydratedViraGameState): MachineState {
-    return state.exposure() === Exposure.Royale ? toOpponentsExchange(state) : toPlay(state)
+    return state.exposure() === Exposure.Royale ? MachineState.Deciding : toPlay(state)
 }
 
 function toPlay(state: HydratedViraGameState): MachineState {

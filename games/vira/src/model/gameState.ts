@@ -26,11 +26,9 @@ import {
 } from '../components/cards.js'
 import {
     ContractBid,
-    Contract,
     Exposure,
     StockUse,
     definitionOf,
-    surrenderCategory,
     trumpsAllowed,
     type ContractDefinition
 } from '../components/contracts.js'
@@ -109,8 +107,6 @@ export const ViraGameState = Type.Object({
     exchangedIds: Type.Array(Type.String()),
     // The declarer whose hand lies face up.
     shownHandId: Type.Optional(Type.String()),
-    // Opponents who see each other's hands.
-    consultingIds: Type.Array(Type.String()),
     surrendered: Type.Boolean(),
     trick: Type.Optional(Trick),
     tricks: Type.Array(CompletedTrick),
@@ -151,7 +147,6 @@ export class HydratedViraGameState
     declare declarerExchanges: number
     declare exchangedIds: string[]
     declare shownHandId?: string
-    declare consultingIds: string[]
     declare surrendered: boolean
     declare trick?: Trick
     declare tricks: CompletedTrick[]
@@ -190,7 +185,7 @@ export class HydratedViraGameState
     }
 
     // Each player puts one bet into the pool.
-    ante() {
+    private ante() {
         for (const player of this.players) {
             player.balance -= PinnarPerBet
         }
@@ -227,7 +222,6 @@ export class HydratedViraGameState
         this.declarerExchanges = 0
         this.exchangedIds = []
         this.shownHandId = undefined
-        this.consultingIds = []
         this.surrendered = false
         this.trick = undefined
         this.tricks = []
@@ -386,15 +380,7 @@ export class HydratedViraGameState
     showDeclarerHand(): string[] {
         const declarerId = this.currentDeclarerId()
         this.shownHandId = declarerId
-        if (this.currentBid().contract === Contract.SoloGrandeMisarOuverteRoyale) {
-            this.consultingIds = this.opponentIds()
-        }
         return [...this.player(declarerId).knownHand()]
-    }
-
-    // A contract the declarer does not exchange in can be surrendered whenever they choose.
-    maySurrenderAnyTime(playerId: string): boolean {
-        return this.isDeclarer(playerId) && this.definition().stock === StockUse.OpponentsOnly
     }
 
     surrender(playerId: string) {
@@ -529,16 +515,10 @@ export class HydratedViraGameState
         return suitCategory(this.trump, this.preference())
     }
 
-    // Pinnar for a surrendered solo follow its bid; otherwise the trumps played, or Common in misär.
+    // Gallardo: the pinnar are those of the trumps named, whether the contract is won, lost or
+    // surrendered; misär pays its one rate.
     private settlementCategory(): SuitCategory {
-        const definition = this.definition()
-        if (definition.kind === 'misar') {
-            return SuitCategory.Common
-        }
-        if (this.surrendered && definition.stock === StockUse.OpponentsOnly) {
-            return surrenderCategory(this.currentBid().colour)
-        }
-        return this.trumpCategory()
+        return this.definition().kind === 'misar' ? SuitCategory.Common : this.trumpCategory()
     }
 
     // Each opponent pays the declarer `pinnar`; a negative amount the declarer pays each opponent.

@@ -231,15 +231,3 @@ export function trumpsAllowed(colour: BidColour, preference: Suit): Suit[] {
             return [preference]
     }
 }
-
-// The rate a surrendered solo pays: Common, unless it was bid in colour or in Preference.
-export function surrenderCategory(colour: BidColour | undefined): SuitCategory {
-    switch (colour) {
-        case BidColour.Colour:
-            return SuitCategory.SecondPreference
-        case BidColour.Preference:
-            return SuitCategory.Preference
-        default:
-            return SuitCategory.Common
-    }
-}

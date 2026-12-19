@@ -89,21 +89,16 @@ describe('what each Perspective sees', () => {
         }
     })
 
-    it('shows consulting opponents each other’s hands, but not the declarer', () => {
+    it('keeps the opponents’ hands from each other in solo grande misär ouverte royale', () => {
         const session = startTestGame()
         const [forehand = '', middle = '', dealer = ''] = seats(session)
         forehandDeclares(session, { contract: Contract.SoloGrandeMisarOuverteRoyale })
-        const seenBy = (playerId: string) =>
-            project(session, { kind: 'player', playerId })
+        for (const playerId of [middle, dealer]) {
+            const shown = project(session, { kind: 'player', playerId })
                 .players.filter((player) => player.hand !== undefined)
                 .map((player) => player.playerId)
-        expect(seenBy(middle).sort()).toEqual([forehand, middle, dealer].sort())
-        expect(seenBy(forehand)).toEqual([forehand])
-        expect(
-            project(session, { kind: 'spectator' })
-                .players.filter((player) => player.hand !== undefined)
-                .map((player) => player.playerId)
-        ).toEqual([forehand])
+            expect(shown.sort()).toEqual([forehand, playerId].sort())
+        }
     })
 
     it('keeps the stock hidden from a solo declarer', () => {

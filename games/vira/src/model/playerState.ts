@@ -3,8 +3,7 @@ import * as Type from 'typebox'
 import { Compile } from 'typebox/compile'
 import { CardIdSchema } from '../components/cards.js'
 
-// A hand laid face up in an ouverte misär, or a defender's hand seen by their partner in solo
-// grande misär ouverte royale (see `ViraVisibilityPolicies`).
+// A hand laid face up in an ouverte misär (see `ViraVisibilityPolicies`).
 export const ShownHandPolicy = 'vira.shownHand'
 
 export type ViraPlayerState = Type.Static<typeof ViraPlayerState>
