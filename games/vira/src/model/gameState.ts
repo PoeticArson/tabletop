@@ -285,6 +285,12 @@ export class HydratedViraGameState
         return trumpsAllowed(colour, this.preference())
     }
 
+    // A bid in Preference leaves the declarer nothing to choose: the game names Preference itself.
+    soleTrump(): Suit | undefined {
+        const choices = this.trumpChoices()
+        return choices.length === 1 ? choices[0] : undefined
+    }
+
     nameTrump(playerId: string, suit: Suit) {
         assert(this.isDeclarer(playerId), `${playerId} is not the declarer`)
         assert(this.trump === undefined, 'Trumps are already named')

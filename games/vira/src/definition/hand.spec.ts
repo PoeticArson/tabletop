@@ -1,8 +1,10 @@
+import { ActionSource } from '@tabletop/common'
 import { describe, expect, it } from 'vitest'
 import { Suit } from '../components/cards.js'
-import { BidColour, Contract } from '../components/contracts.js'
+import { BidColour, Contract, type ContractBid } from '../components/contracts.js'
 import { isEndHand } from '../actions/endHand.js'
 import { isExchange } from '../actions/exchange.js'
+import { isNameTrump } from '../actions/nameTrump.js'
 import {
     cards,
     forehandDeclares,
@@ -151,6 +153,69 @@ describe('a hand of begär', () => {
         expect(() => session.act(forehand, ActionType.NameTrump, { suit: Suit.Clubs })).toThrow()
         session.act(forehand, ActionType.NameTrump, { suit: Suit.Diamonds })
         expect(session.state.trump).toBe(Suit.Diamonds)
+    })
+})
+
+describe('a bid in Preference', () => {
+    // The last pass closes the auction; its cascade names trumps.
+    function namedInCascade(session: TestSession, forehand: string, bid: ContractBid) {
+        session.act(forehand, ActionType.Bid, { bid })
+        session.act(session.activePlayerId(), ActionType.Pass)
+        const cascade = session.act(session.activePlayerId(), ActionType.Pass)
+        return cascade.filter(isNameTrump)
+    }
+
+    it('names Preference for the declarer, who goes straight to the exchange', () => {
+        const { session, forehand, middle, dealer } = suitedGame()
+        const named = namedInCascade(session, forehand, {
+            contract: Contract.Begar,
+            colour: BidColour.Preference
+        })
+        expect(named).toHaveLength(1)
+        expect(named[0]).toMatchObject({ source: ActionSource.System, suit: Suit.Hearts })
+        expect(named[0]?.playerId).toBeUndefined()
+        expect(session.state.trump).toBe(Suit.Hearts)
+        expect(session.state.machineState).toBe(MachineState.Exchanging)
+        expect(session.activePlayerId()).toBe(forehand)
+        for (const playerId of [forehand, middle, dealer]) {
+            expect(session.validActions(playerId)).not.toContain(ActionType.NameTrump)
+        }
+    })
+
+    it('in a solo, goes straight to playing or surrendering', () => {
+        const { session, forehand } = suitedGame()
+        namedInCascade(session, forehand, {
+            contract: Contract.Solo6,
+            colour: BidColour.Preference
+        })
+        expect(session.state.trump).toBe(Suit.Hearts)
+        expect(session.state.machineState).toBe(MachineState.Deciding)
+        expect(session.validActions(forehand)).toEqual([ActionType.Stand, ActionType.Surrender])
+    })
+
+    it('in vira, names Preference once the declarer has discarded', () => {
+        const { session, forehand } = suitedGame()
+        namedInCascade(session, forehand, { contract: Contract.Vira, colour: BidColour.Preference })
+        expect(session.state.machineState).toBe(MachineState.Discarding)
+        expect(session.state.trump).toBeUndefined()
+        const cascade = session.act(forehand, ActionType.Discard, { cardIds: AllClubs })
+        expect(cascade.filter(isNameTrump)).toHaveLength(1)
+        expect(session.state.trump).toBe(Suit.Hearts)
+        expect(session.state.machineState).toBe(MachineState.Deciding)
+    })
+
+    it('still asks the declarer, and only the declarer, when the bid allows a choice', () => {
+        const { session, forehand, middle } = suitedGame()
+        const named = namedInCascade(session, forehand, {
+            contract: Contract.Begar,
+            colour: BidColour.Colour
+        })
+        expect(named).toEqual([])
+        expect(session.state.machineState).toBe(MachineState.NamingTrump)
+        expect(session.validActions(forehand)).toEqual([ActionType.NameTrump])
+        expect(() => session.act(middle, ActionType.NameTrump, { suit: Suit.Hearts })).toThrow()
+        session.act(forehand, ActionType.NameTrump, { suit: Suit.Diamonds })
+        expect(session.state.machineState).toBe(MachineState.Exchanging)
     })
 })
 

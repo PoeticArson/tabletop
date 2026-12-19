@@ -5,7 +5,7 @@ import { BidColour, Contract } from '../components/contracts.js'
 import { PinnarPerBet } from '../model/payments.js'
 import { playOut, startTestGame, type TestSession } from '../util/testHelper.js'
 import { ActionType } from './actions.js'
-import { Rounds } from './config.js'
+import { Deals } from './config.js'
 import { MachineState } from './states.js'
 
 // Forehand bids begär, names their first card's suit and keeps their cards; everyone else passes
@@ -34,8 +34,13 @@ function chipsInPlay(session: TestSession): number {
 }
 
 describe('a game', () => {
-    it('lasts the rounds chosen, everyone dealing in turn', () => {
-        const session = startTestGame({ rounds: Rounds.Four })
+    it('lasts nine deals unless another length is chosen', () => {
+        expect(startTestGame().state.totalDeals).toBe(9)
+        expect(startTestGame({ deals: Deals.Short }).state.totalDeals).toBe(6)
+    })
+
+    it('lasts the deals chosen, everyone dealing in turn', () => {
+        const session = startTestGame({ deals: Deals.Long })
         expect(session.state.totalDeals).toBe(12)
         const dealers: string[] = []
         while (session.state.machineState !== MachineState.EndOfGame) {
@@ -50,7 +55,7 @@ describe('a game', () => {
     })
 
     it('shares out the pool at the end, and the highest balance wins', () => {
-        const session = startTestGame({ rounds: Rounds.Four })
+        const session = startTestGame({ deals: Deals.Short })
         while (session.state.machineState !== MachineState.EndOfGame) {
             playHand(session)
         }

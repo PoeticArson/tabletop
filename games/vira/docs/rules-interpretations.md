@@ -23,7 +23,7 @@ Not planned for now: the four-player table, aces low in misär (Sydgöken tourna
 
 ## Length and score
 
-- A set-up option for the number of rounds: 4, 8 or 12 rounds of three deals, so everyone deals equally (**ruling**; Pagat has no end of game).
+- A set-up option for the length: 6 deals (short), 9 (normal, the default) or 12 (long, the length of a tournament game). The game is for three, so the deals come in multiples of three and everyone deals equally (**ruling**; Pagat has no end of game).
 - Scores are kept in pinnar (1 bet = 8 pinnar), as each player's balance of chips won and lost, and the pool in betar beside them.
 - After the last deal the pool is shared out: each player takes a third of it, counted in pinnar and rounded down, and the odd one or two pinnar go to the player with the lowest balance (Pagat), unless they would lift that player out of last place; then, by the Sydgöken club's rule, two odd pinnar go one each to the two lowest balances, and one odd pinne, when two players tie for lowest, goes to the third player (**ruling**). Drawing level is not leaving last place. A three-way tie is ordered by turn.
 - The highest balance wins; a tie for highest is a draw between those players.
@@ -33,7 +33,7 @@ Not planned for now: the four-player table, aces low in misär (Sydgöken tourna
 - Forehand opens and may not pass. The turn to bid goes clockwise round the players who have not passed. A player who passes is out of the auction. When two players have passed, the third is the declarer and plays the last bid.
 - Each bid must be higher than the last. Jump bids are allowed.
 - **Equal bids.** A player may hold, that is bid the same as, the last bid if they come before its bidder in the order Forehand, the player on Forehand's left, the dealer. Otherwise they must bid higher.
-- **Colour.** A suit bid (begär, 7-, 8-, 9-spel, solo 6 to 12, vira, solo vira) is made plain, in colour or in Preference. The same bid in colour outranks it plain, and in Preference outranks it in colour; all three rank below the next contract in the table. In colour, the declarer must name Preference or Second Preference as trumps; in Preference, Preference.
+- **Colour.** A suit bid (begär, 7-, 8-, 9-spel, solo 6 to 12, vira, solo vira) is made plain, in colour or in Preference. The same bid in colour outranks it plain, and in Preference outranks it in colour; all three rank below the next contract in the table. In colour, the declarer must name Preference or Second Preference as trumps. In Preference there is nothing to choose, so the game names Preference as trumps itself, at the moment the declarer would (**ruling**).
 - Every bid names its exact contract. Unnumbered bids come in a later pass.
 
 ## Exchange and surrender
@@ -42,7 +42,7 @@ Not planned for now: the four-player table, aces low in misär (Sydgöken tourna
     - **Omköp.** Before exchanging again the declarer pays each opponent pinnar as for a simple loss in the trump named, but nothing to the pool. They keep the same trumps, discard at least one card and draw as many. Then they surrender or play.
 - **Vira.** The declarer picks up the whole stock, discards 13, names trumps, and surrenders or plays. The opponents do not exchange.
 - **Solo.** The declarer names trumps, then surrenders or plays. **Solo misär.** In a petite misär the declarer discards one card and plays with 12; in a grande with 13. Then they surrender or play.
-- **The opponents' exchange.** When the declarer plays and cards remain in the stock, the opponent on the declarer's left discards any number of cards, up to the number left in the stock, and draws as many; then the other opponent does the same with what is left. Cards left in the stock stay unseen until the hand is over, and are then shown to everyone (**proposed**). Discards stay private to whoever made them.
+- **The opponents' exchange.** When the declarer plays and cards remain in the stock, the opponent on the declarer's left discards any number of cards, up to the number left in the stock, and draws as many; then the other opponent does the same with what is left. Cards left in the stock stay unseen until the hand is over, and are then shown to everyone (**ruling**). Discards stay private to whoever made them.
 - **Open hands.** In an ouverte misär the declarer's hand is laid face up after the opponents' exchange, before the first lead. In an ouverte royale it is laid face up before the opponents' exchange, and before the declarer decides whether to play. The opponents never see each other's hands: Pagat lets them consult in solo grande misär ouverte royale, but the Sydgöken tournaments do not (**ruling**).
 - **Surrender** is one decision, just before the opponents may exchange, or in vira, where they cannot, just before play (**ruling**, after Gallardo: "Before your opponents buy cards, you may surrender the hand"). There is no surrender once play has begun.
     - A contract the declarer exchanged in (begär, the spel, vira) costs a simple loss: in the first exchange's columns, or after omköp in the second exchange's.
@@ -55,7 +55,7 @@ Not planned for now: the four-player table, aces low in misär (Sydgöken tourna
 - A player must follow suit if they can. A player who cannot may trump or discard at will.
 - The highest trump wins the trick; without a trump, the highest card of the suit led.
 - Misär is played at no trump. In a 12-card misär the play ends when the declarer has played their last card; the opponents' last cards are not played.
-- **Early end.** The hand stops as soon as no further trick can change its payment: when the declarer has taken enough tricks, or so few that they can no longer avoid a codille. In misär, a second trick for the declarer is a codille (**proposed**; Pagat is silent).
+- **Early end.** The hand stops as soon as no further trick can change its payment: when the declarer has taken enough tricks, or so few that they can no longer avoid a codille. In misär, a second trick for the declarer is a codille (**ruling**; Pagat is silent). The cards still in the players' hands are not shown.
 
 ## Payments
 

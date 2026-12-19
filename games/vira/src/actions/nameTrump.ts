@@ -5,13 +5,13 @@ import { SuitSchema, type Suit } from '../components/cards.js'
 import { ActionType } from '../definition/actions.js'
 import type { HydratedViraGameState } from '../model/gameState.js'
 
+// The declarer names trumps. After a bid in Preference the game names them, with no player.
 export type NameTrump = Type.Static<typeof NameTrump>
 export const NameTrump = Type.Evaluate(
     Type.Intersect([
-        Type.Omit(GameAction, ['playerId']),
+        GameAction,
         Type.Object({
             type: Type.Literal(ActionType.NameTrump),
-            playerId: Type.String(),
             suit: SuitSchema
         })
     ])
@@ -25,7 +25,6 @@ export function isNameTrump(action?: GameAction): action is NameTrump {
 
 export class HydratedNameTrump extends HydratableAction<typeof NameTrump> implements NameTrump {
     declare type: ActionType.NameTrump
-    declare playerId: string
     declare suit: Suit
 
     constructor(data: NameTrump) {
@@ -33,6 +32,6 @@ export class HydratedNameTrump extends HydratableAction<typeof NameTrump> implem
     }
 
     apply(state: HydratedViraGameState) {
-        state.nameTrump(this.playerId, this.suit)
+        state.nameTrump(this.playerId ?? state.currentDeclarerId(), this.suit)
     }
 }
