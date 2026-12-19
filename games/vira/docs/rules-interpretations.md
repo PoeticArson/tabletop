@@ -1,0 +1,64 @@
+# Rules interpretations
+
+Vira follows the rules on Pagat (https://www.pagat.com/boston/vira.html) with the **bid table of the Stockholm Vira Society** (Stockholms Wirasällskap, adopted 1999), which Pagat reproduces. Where Pagat is silent, the Stockholm Society's own rules (http://www.brusdata.se/Vira/spelregler.htm, http://www.brusdata.se/Vira/Budtab.htm) and Sten Helmfrid's (http://vira.lyckans-talisman.se/Vira.html) settle the point, and the choices below are made where neither does.
+
+User rulings (2026-12-19) are marked **ruling**. Readings taken where the sources are silent are marked **proposed** until confirmed. Tests in `src/components/*.spec.ts`, `src/model/*.spec.ts` and `src/definition/*.spec.ts` cover each one.
+
+## Staging
+
+The game is built in passes (**ruling**). Bids that are not yet offered are simply absent from the bid ladder; the ranks of the bids that are offered are their Stockholm ranks, so later contracts slot in between them.
+
+1. **First pass:** begär, 7-, 8- and 9-spel; solo 6 to 12; vira; solo vira; solo petite and grande misär, their ouverte and ouverte royale forms; surrender.
+2. Turné, vingel and tringel; köpmisär.
+3. Gask; gök with its passing penalty.
+
+Not planned for now: the four-player table, unnumbered bids, aces low in misär, the Nivåvira and Isbergsvira variants.
+
+## Table and deal
+
+- **Three players, each for themselves.** Deal, bidding and play go clockwise, as Pagat has it.
+- The last seat deals the first hand, so the first seat is Forehand. The deal passes to the dealer's left.
+- A full 52-card pack, Ace high to 2 low in every suit. Each player is dealt 13 cards in packets of 4-3-3-3; the 13 cards left over form the stock, face down.
+- **Preference.** Pagat turns up the top card of the spare pack. Here a card is drawn at random from a second, freshly shuffled pack and shown to everyone: its suit is Preference, the other suit of its colour is Second Preference, and the two suits of the other colour are Common suits.
+
+## Length and score
+
+- A set-up option for the number of rounds: 4, 8 or 12 rounds of three deals, so everyone deals equally (**ruling**; Pagat has no end of game).
+- Scores are kept in pinnar (1 bet = 8 pinnar), as each player's balance of chips won and lost, and the pool in betar beside them.
+- After the last deal the pool is shared out as Pagat says: each player takes a third of it, counted in pinnar and rounded down, and the odd one or two pinnar go to the player with the lowest balance (**ruling**). Players tied for lowest take them in turn order, one each (**proposed**).
+- The highest balance wins; a tie for highest is a draw between those players.
+
+## Bidding
+
+- Forehand opens and may not pass. The turn to bid goes clockwise round the players who have not passed. A player who passes is out of the auction. When two players have passed, the third is the declarer and plays the last bid.
+- Each bid must be higher than the last. Jump bids are allowed.
+- **Equal bids.** A player may hold, that is bid the same as, the last bid if they come before its bidder in the order Forehand, the player on Forehand's left, the dealer. Otherwise they must bid higher.
+- **Colour.** A suit bid (begär, 7-, 8-, 9-spel, solo 6 to 12, vira, solo vira) is made plain, in colour or in Preference. The same bid in colour outranks it plain, and in Preference outranks it in colour; all three rank below the next contract in the table. In colour, the declarer must name Preference or Second Preference as trumps; in Preference, Preference.
+- Every bid names its exact contract. Unnumbered bids (a solo without its number) come in a later pass.
+
+## Exchange and surrender
+
+- **Begär, 7-, 8-, 9-spel.** The declarer names trumps, then discards any number of cards, none included, and draws as many from the top of the stock. Then they surrender, play, or, if cards remain in the stock, exchange again (omköp).
+    - **Omköp.** Before exchanging again the declarer pays each opponent pinnar as for a simple loss in the trump named, but nothing to the pool. They keep the same trumps, discard at least one card and draw as many. Then they surrender or play.
+- **Vira.** The declarer picks up the whole stock, discards 13, names trumps, and surrenders or plays. The opponents do not exchange.
+- **Solo.** The declarer names trumps. **Solo misär.** In a petite misär the declarer discards one card and plays with 12; in a grande with 13.
+- **The opponents' exchange.** When the declarer plays and cards remain in the stock, the opponent on the declarer's left discards any number of cards, up to the number left in the stock, and draws as many; then the other opponent does the same with what is left. Cards left in the stock stay unseen until the hand is over, and are then shown to everyone (**proposed**). Discards stay private to whoever made them.
+- **Open hands.** In an ouverte misär the declarer's hand is laid face up after the opponents' exchange, before the first lead. In an ouverte royale it is laid face up before the opponents' exchange; in solo grande misär ouverte royale the two opponents also see each other's hands from then on, the online form of "may consult and show each other their cards".
+- **Surrender.**
+    - After exchanging, the declarer may surrender instead of playing, for a simple loss: in the first exchange's columns after one exchange, in the second exchange's after omköp. The pinnar are at the rate of the trump named.
+    - A solo, which the declarer does not exchange in, may be surrendered when the declarer names trumps or, during play, whenever it is the declarer's turn (**proposed**; Pagat gives no moment). It costs a codille, with pinnar at the Common rate, or the Second Preference rate if bid in colour, or the Preference rate if bid in Preference (Stockholm: "Lagda solospel betalas som om spelföraren gått kodilj").
+
+## Play
+
+- Forehand always leads to the first trick; the winner of each trick leads to the next.
+- A player must follow suit if they can. A player who cannot may trump or discard at will.
+- The highest trump wins the trick; without a trump, the highest card of the suit led.
+- Misär is played at no trump. In a 12-card misär the play ends when the declarer has played their last card; the opponents' last cards are not played.
+- **Early end.** The hand stops as soon as no further trick can change its payment: when the declarer has taken enough tricks, or so few that they can no longer avoid a codille. In misär, a second trick for the declarer is a codille (**proposed**; Pagat is silent).
+
+## Payments
+
+Each contract has a row in the Stockholm table: betar to or from the pool for a game won, lost simply (one trick short; in misär, one trick taken) and lost codille (two or more short; in misär, two or more taken), in the first exchange and after omköp; and a number of pinnar for each trump category, Common, Second Preference and Preference (misär has only the Common column).
+
+- A declarer who wins takes the betar from the pool and the pinnar from **each** opponent. A declarer who loses pays the betar into the pool and the pinnar to **each** opponent. The pinnar are the same for a win, a simple loss and a codille (Helmfrid: "Förlusten i pinnar för spelföraren är lika stor vid bet som vid kodilj"). There is no bonus for overtricks.
+- **The pool.** Each player puts in one bet at the start. When a declarer wins more betar than the pool holds, each player puts in one more bet, as often as needed, before the declarer takes theirs (Helmfrid: "Om pullan råkar vara tom när någon går hem, måste alla spelarna åla på nytt").

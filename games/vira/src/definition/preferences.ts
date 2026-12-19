@@ -1,0 +1,23 @@
+import * as Type from 'typebox'
+import type { TitlePreferenceDefinition } from '@tabletop/common'
+
+export const ViraPreferences = Type.Object(
+    {
+        // Each suit runs from high to low, left to right, in place of low to high.
+        handHighToLow: Type.Boolean(),
+        // A won trick stays on the table until a card is led to the next, in place of clearing to
+        // its winner's pile once it has been seen.
+        keepTricks: Type.Boolean()
+    },
+    { additionalProperties: false }
+)
+
+export type ViraPreferences = Type.Static<typeof ViraPreferences>
+
+export const ViraPreferenceDefinition = {
+    title: {
+        schema: ViraPreferences,
+        defaults: { handHighToLow: false, keepTricks: false },
+        version: 1
+    }
+} satisfies TitlePreferenceDefinition<typeof ViraPreferences>

@@ -282,5 +282,9 @@
     {
         "gameId": "food-chain-magnate",
         "packageId": "food-chain-magnate"
+    },
+    {
+        "gameId": "vira",
+        "packageId": "vira"
     }
 ]
