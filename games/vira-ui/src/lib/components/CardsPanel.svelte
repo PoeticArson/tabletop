@@ -1,0 +1,58 @@
+<script lang="ts">
+    import { getGameSession } from '$lib/model/sessionContext.svelte.js'
+    import type { CardChoice } from '$lib/model/session.svelte.js'
+    import { pinnarText } from '$lib/utils/contractText.js'
+
+    // Choosing cards from the hand to discard: in an exchange, drawing as many from the stock; in
+    // omköp, after paying the opponents; or down to the hand the contract is played with.
+    let { choice }: { choice: CardChoice } = $props()
+
+    const gameSession = getGameSession()
+    const chosen = $derived(gameSession.chosenCards.length)
+    const ready = $derived(chosen >= choice.min && chosen <= choice.max)
+    const cardsWord = (count: number) => (count === 1 ? '1 card' : `${count} cards`)
+</script>
+
+<div class="panel">
+    <p>
+        {#if choice.kind === 'discard'}
+            Choose {cardsWord(choice.max)} to discard{choice.max > 1
+                ? ', keeping 13 from the stock and your hand'
+                : ', and play the misär with 12'}: {chosen} chosen.
+        {:else if choice.kind === 'omkop'}
+            Or exchange again (omköp): choose at least one card to discard and draw as many. You
+            first pay {pinnarText(gameSession.omkopCost ?? 0)} to each opponent.
+        {:else}
+            Choose up to {cardsWord(choice.max)} to discard, and draw as many from the stock{chosen >
+            0
+                ? `: ${chosen} chosen`
+                : ''}. New cards can’t be taken back.
+        {/if}
+    </p>
+    <div class="buttons">
+        {#if choice.kind === 'discard'}
+            <button
+                type="button"
+                class="choice strong"
+                disabled={!ready}
+                onclick={() => gameSession.discardChosen()}>Discard {cardsWord(choice.max)}</button
+            >
+        {:else if choice.kind === 'omkop'}
+            <button
+                type="button"
+                class="choice"
+                disabled={!ready}
+                onclick={() => gameSession.exchangeChosen()}
+                >Exchange again{chosen > 0 ? `: ${cardsWord(chosen)}` : ''}</button
+            >
+        {:else}
+            <button
+                type="button"
+                class="choice strong"
+                disabled={!ready}
+                onclick={() => gameSession.exchangeChosen()}
+                >{chosen === 0 ? 'Keep my hand' : `Exchange ${cardsWord(chosen)}`}</button
+            >
+        {/if}
+    </div>
+</div>

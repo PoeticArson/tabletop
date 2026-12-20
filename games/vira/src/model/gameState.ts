@@ -35,6 +35,7 @@ import {
 import { Auction, AuctionRules, newAuction } from './auction.js'
 import {
     isOutcomeSettled,
+    Outcome,
     outcomeOf,
     PinnarPerBet,
     pinnarRate,
@@ -64,6 +65,8 @@ export const HandRecord = Type.Object({
     bid: ContractBid,
     trump: Type.Optional(SuitSchema),
     declarerTricks: Type.Integer({ minimum: 0 }),
+    // Play stops once no further trick can change the payment.
+    tricksPlayed: Type.Integer({ minimum: 0 }),
     surrendered: Type.Boolean(),
     secondExchange: Type.Boolean(),
     settlement: Settlement,
@@ -352,7 +355,7 @@ export class HydratedViraGameState
         if (this.isDeclarer(playerId)) {
             assert(this.mayDeclarerExchange(), 'The declarer may not exchange')
             if (this.declarerExchanges === 1) {
-                omkopPinnar = pinnarRate(this.definition(), this.trumpCategory())
+                omkopPinnar = this.omkopPinnar()
                 this.payOpponents(-omkopPinnar)
             }
             this.declarerExchanges += 1
@@ -387,6 +390,15 @@ export class HydratedViraGameState
         const declarerId = this.currentDeclarerId()
         this.shownHandId = declarerId
         return [...this.player(declarerId).knownHand()]
+    }
+
+    surrenderSettlement(): Settlement {
+        return this.settlementFor(surrenderOutcome(this.definition()))
+    }
+
+    // Before omköp the declarer pays each opponent as for a simple loss in the trumps named.
+    omkopPinnar(): number {
+        return pinnarRate(this.definition(), this.trumpCategory())
     }
 
     surrender(playerId: string) {
@@ -450,15 +462,9 @@ export class HydratedViraGameState
         const bid = this.currentBid()
         const definition = this.definition()
         const before = this.balances()
-        const outcome = this.surrendered
-            ? surrenderOutcome(definition)
-            : outcomeOf(definition, this.declarerTricks())
-        const settlement = settle(
-            definition,
-            outcome,
-            this.settlementCategory(),
-            this.declarerExchanges === 2
-        )
+        const settlement = this.surrendered
+            ? this.surrenderSettlement()
+            : this.settlementFor(outcomeOf(definition, this.declarerTricks()))
         const antes = this.payPool(settlement.poolBetar)
         this.payOpponents(settlement.pinnarPerOpponent)
         const record: HandRecord = {
@@ -467,6 +473,7 @@ export class HydratedViraGameState
             bid,
             ...(this.trump === undefined ? {} : { trump: this.trump }),
             declarerTricks: this.declarerTricks(),
+            tricksPlayed: this.tricks.length,
             surrendered: this.surrendered,
             secondExchange: this.declarerExchanges === 2,
             settlement,
@@ -503,7 +510,7 @@ export class HydratedViraGameState
         if (this.declarerExchanges < 2) {
             return 0
         }
-        const rate = pinnarRate(this.definition(), this.trumpCategory())
+        const rate = this.omkopPinnar()
         return this.isDeclarer(playerId) ? -rate * this.opponentIds().length : rate
     }
 
@@ -519,6 +526,15 @@ export class HydratedViraGameState
     private trumpCategory(): SuitCategory {
         assertExists(this.trump, 'Trumps are named')
         return suitCategory(this.trump, this.preference())
+    }
+
+    private settlementFor(outcome: Outcome): Settlement {
+        return settle(
+            this.definition(),
+            outcome,
+            this.settlementCategory(),
+            this.declarerExchanges === 2
+        )
     }
 
     // Gallardo: the pinnar are those of the trumps named, whether the contract is won, lost or

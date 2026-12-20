@@ -1,0 +1,190 @@
+import {
+    gameCallDescription,
+    isCallGameAction,
+    isCascadedSystemAction,
+    type GameAction
+} from '@tabletop/common'
+import {
+    card,
+    isBid,
+    isDealHand,
+    isDiscard,
+    isEndHand,
+    isExchange,
+    isNameTrump,
+    isPass,
+    isPlayCard,
+    isShowHand,
+    isStand,
+    isSurrender,
+    isTakeStock,
+    type Exchange,
+    type HandResult
+} from '@tabletop/vira'
+import { capitalized, shortCard, suitName } from './cardFaces.js'
+import {
+    betarText,
+    bidText,
+    outcomeText,
+    pinnarText,
+    settlementText,
+    tricksText
+} from './contractText.js'
+
+export type Names = { name: (playerId: string) => string }
+
+// A line of history text, and the cards it names in order, which are drawn as small cards.
+export type ActionLine = { text: string; cardIds?: string[] }
+
+function cardsText(cardIds: readonly string[]): string {
+    return cardIds.map(shortCard).join(' ')
+}
+
+function cardCountText(count: number): string {
+    return count === 1 ? '1 card' : `${count} cards`
+}
+
+function exchangeLine(action: Exchange, who: string, showsCards: boolean): ActionLine {
+    const count = action.metadata?.count ?? action.cardIds?.length ?? 0
+    const omkop = action.metadata?.omkopPinnar
+    const paid =
+        omkop === undefined ? '' : `${who} paid ${pinnarText(omkop)} to each opponent for omköp. `
+    if (count === 0) {
+        return { text: `${paid}${who} kept their cards` }
+    }
+    const discarded = action.cardIds ?? []
+    const drawn = action.metadata?.drawn ?? []
+    if (showsCards && discarded.length > 0 && drawn.length > 0) {
+        return {
+            text: `${paid}${who} exchanged ${cardsText(discarded)} for ${cardsText(drawn)}`,
+            cardIds: [...discarded, ...drawn]
+        }
+    }
+    return { text: `${paid}${who} exchanged ${cardCountText(count)}` }
+}
+
+// "Anna won 8-spel in colour with 8 tricks and takes 1 bet from the pool and 2 pinnar from each
+// opponent".
+export function handResultText({ record }: HandResult, names: Names): string {
+    const declarer = names.name(record.declarerId)
+    const contract = bidText(record.bid)
+    const moved = settlementText(record.settlement)
+    if (record.surrendered) {
+        return `${declarer} surrendered ${contract} and ${moved}`
+    }
+    const outcome = outcomeText(record.bid.contract, record.settlement.outcome)
+    return `${declarer} ${outcome} ${contract} with ${tricksText(record.declarerTricks)} and ${moved}`
+}
+
+export function antesText(antes: number): string {
+    return antes === 1
+        ? 'Everyone put a bet into the pool first, so the declarer could be paid'
+        : `Everyone put ${betarText(antes)} into the pool first, so the declarer could be paid`
+}
+
+function handEndLine(result: HandResult, names: Names): ActionLine {
+    const parts = [`Hand over: ${handResultText(result, names)}`]
+    if (result.record.antes > 0) {
+        parts.push(antesText(result.record.antes))
+    }
+    if (result.unusedStock.length > 0) {
+        parts.push(`Left in the stock: ${cardsText(result.unusedStock)}`)
+    }
+    if (result.poolShares) {
+        parts.push('The pool was shared out')
+    }
+    return { text: parts.join('. '), cardIds: result.unusedStock }
+}
+
+// Describes an Action from its input and metadata alone. `declarerId` names the declarer for the
+// steps the game takes for them; `consultable` holds the exchanges and discards whose cards the
+// viewer may still look at (see consulting.ts).
+export function actionLine(
+    action: GameAction,
+    names: Names,
+    declarerId?: string,
+    consultable: ReadonlySet<string> = new Set()
+): ActionLine | undefined {
+    const who = action.playerId ? names.name(action.playerId) : ''
+    const declarer = declarerId ? names.name(declarerId) : 'The declarer'
+    switch (true) {
+        case isDealHand(action):
+            return action.metadata
+                ? {
+                      text: `${names.name(action.metadata.dealerId)} dealt hand ${action.metadata.deal}. ${shortCard(action.metadata.preferenceCard)} was turned: ${suitName(card(action.metadata.preferenceCard).suit)} are Preference`,
+                      cardIds: [action.metadata.preferenceCard]
+                  }
+                : undefined
+        case isBid(action):
+            return { text: `${who} bid ${bidText(action.bid)}` }
+        case isPass(action):
+            return { text: `${who} passed` }
+        case isNameTrump(action):
+            return action.playerId
+                ? { text: `${who} named ${suitName(action.suit)} trumps` }
+                : {
+                      text: `${capitalized(suitName(action.suit))} are trumps, as bid in Preference`
+                  }
+        case isTakeStock(action):
+            return { text: `${declarer} picked up the stock` }
+        case isDiscard(action): {
+            const cardIds = consultable.has(action.id) ? (action.cardIds ?? []) : []
+            return cardIds.length > 0
+                ? { text: `${who} discarded ${cardsText(cardIds)}`, cardIds }
+                : { text: `${who} discarded` }
+        }
+        case isExchange(action):
+            return exchangeLine(action, who, consultable.has(action.id))
+        case isStand(action):
+            return { text: `${who} chose to play` }
+        case isSurrender(action):
+            return { text: `${who} surrendered` }
+        case isShowHand(action):
+            return { text: `${declarer}’s hand was laid face up` }
+        case isPlayCard(action): {
+            const played = `${who} played ${shortCard(action.cardId)}`
+            const winner = action.metadata?.trickWinnerId
+            return {
+                text: winner ? `${played}; ${names.name(winner)} won the trick` : played,
+                cardIds: [action.cardId]
+            }
+        }
+        case isEndHand(action):
+            return action.metadata ? handEndLine(action.metadata, names) : undefined
+        case isCallGameAction(action):
+            return { text: gameCallDescription(action.call, names.name) }
+        default:
+            return undefined
+    }
+}
+
+// The declarer as each action found them: the last bidder of the hand.
+export function declarersAt(actions: readonly GameAction[]): (string | undefined)[] {
+    let declarerId: string | undefined
+    return actions.map((action) => {
+        if (isDealHand(action)) {
+            declarerId = undefined
+        } else if (isBid(action)) {
+            declarerId = action.playerId
+        }
+        return declarerId
+    })
+}
+
+// The History Step that led to these actions' end: the latest User Action and the System Actions it
+// set off, or a called game's ending, each described in order.
+export function describeStep(
+    actions: readonly GameAction[],
+    names: Names,
+    consultable?: ReadonlySet<string>
+): ActionLine[] {
+    const start = Math.max(
+        0,
+        actions.findLastIndex((action) => !isCascadedSystemAction(action))
+    )
+    const declarers = declarersAt(actions)
+    return actions.slice(start).flatMap((action, offset) => {
+        const line = actionLine(action, names, declarers[start + offset], consultable)
+        return line === undefined ? [] : [line]
+    })
+}

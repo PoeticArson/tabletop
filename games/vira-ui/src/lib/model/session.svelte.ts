@@ -1,0 +1,392 @@
+import {
+    GameSession,
+    undoableStagedSelection,
+    type AnimationContext,
+    type PresentedTransition,
+    type TitlePreferences
+} from '@tabletop/frontend-components'
+import { assertExists, type GameAction } from '@tabletop/common'
+import {
+    ActionType,
+    Bid,
+    Discard,
+    Exchange,
+    isEndHand,
+    MachineState,
+    NameTrump,
+    Pass,
+    PlayCard,
+    sameBid,
+    Stand,
+    Surrender,
+    ViraPreferenceDefinition,
+    type ContractBid,
+    type HandResult,
+    type HydratedViraGameState,
+    type Settlement,
+    type Suit,
+    type ViraPreferences,
+    type ViraProjectedState
+} from '@tabletop/vira'
+import { CardPlaces } from '$lib/animators/cardPlaces.js'
+import { DealAnimator } from '$lib/animators/dealAnimator.js'
+import { CardFlights, type FlyingCard } from '$lib/animators/flights.js'
+import { TrickAnimator } from '$lib/animators/trickAnimator.js'
+import type { Names } from '$lib/utils/actionDescription.js'
+import { sortHand } from '$lib/utils/handOrder.js'
+import { shownTrickOf, type ShownTrick } from '$lib/utils/trickMotion.js'
+import { wonTrickCount } from '$lib/utils/wonCards.js'
+import { consultableActionIds, mayConsultDiscards } from '$lib/utils/consulting.js'
+import {
+    BidStageOrder,
+    CardsStageOrder,
+    chosenCardsOf,
+    pickBid,
+    pickedBidOf,
+    pickedToPlay,
+    pickToPlay,
+    PlayStageOrder,
+    toggleCard,
+    type BidSelection,
+    type BidSelectionValues,
+    type CardsSelection,
+    type CardsSelectionValues,
+    type PlaySelection,
+    type PlaySelectionValues
+} from './stagedSelection.js'
+
+type SessionOptions = ConstructorParameters<
+    typeof GameSession<ViraProjectedState, HydratedViraGameState>
+>[0]
+
+// The cards a player chooses from their hand, and how many: an exchange draws as many from the
+// stock, omköp needs at least one, a discard an exact number.
+export type CardChoice = {
+    kind: 'exchange' | 'omkop' | 'discard'
+    min: number
+    max: number
+}
+
+export class ViraGameSession extends GameSession<ViraProjectedState, HydratedViraGameState> {
+    readonly preferences: TitlePreferences<typeof ViraPreferences> =
+        this.createPreferences(ViraPreferenceDefinition)
+
+    readonly handHighToLow: boolean = $derived(this.preferences.values.handHighToLow)
+    // "Don't clear tricks": a won trick stays on the table until the next lead.
+    readonly keepTricks: boolean = $derived(this.preferences.values.keepTricks)
+    // "Lift card under pointer": the card under the mouse rises and opens, as a picked one does.
+    readonly liftsOnHover: boolean = $derived(this.preferences.values.liftOnHover)
+    readonly playsOnClick: boolean = $derived(this.preferences.values.playOnClick)
+    readonly bidsOnClick: boolean = $derived(this.preferences.values.bidOnClick)
+
+    readonly names: Names = $derived({
+        name: (playerId: string) => this.getPlayerName(playerId)
+    })
+
+    private readonly canAct = $derived(this.isPlayable && !this.isViewingHistory && this.isMyTurn)
+
+    // Until play starts a player may look at the cards they discarded: in the history, and by
+    // their seat. History View never shows them.
+    readonly consultingDiscards = $derived(
+        !this.isViewingHistory && mayConsultDiscards(this.gameState.machineState)
+    )
+
+    readonly consultableActionIds: ReadonlySet<string> = $derived(
+        consultableActionIds(this.actions, this.myPlayer?.id, this.consultingDiscards)
+    )
+
+    readonly myDiscards: readonly string[] = $derived.by(() => {
+        const me = this.myPlayer?.id
+        if (!this.consultingDiscards || me === undefined) {
+            return []
+        }
+        return this.gameState.getPlayerState(me).discards ?? []
+    })
+
+    private playSelection: PlaySelection = $state({})
+    private bidSelection: BidSelection = $state({})
+    private cardsSelection: CardsSelection = $state({})
+
+    // Undo takes back a picked card or bid, or the latest card chosen to discard, before it undoes
+    // an action.
+    constructor(options: SessionOptions) {
+        super(options)
+        this.localSelections.register(
+            undoableStagedSelection<PlaySelectionValues>(
+                PlayStageOrder,
+                () => this.playSelection,
+                (selection) => (this.playSelection = selection)
+            )
+        )
+        this.localSelections.register(
+            undoableStagedSelection<BidSelectionValues>(
+                BidStageOrder,
+                () => this.bidSelection,
+                (selection) => (this.bidSelection = selection)
+            )
+        )
+        this.localSelections.register(
+            undoableStagedSelection<CardsSelectionValues>(
+                CardsStageOrder,
+                () => this.cardsSelection,
+                (selection) => (this.cardsSelection = selection)
+            )
+        )
+    }
+
+    readonly machineState = $derived(this.gameState.machineState)
+
+    readonly myHand: string[] = $derived(
+        sortHand(this.myPlayerState?.hand ?? [], this.gameState.trump, this.handHighToLow)
+    )
+
+    // Seats from mine round the table in turn order; the board draws them clockwise from my seat.
+    readonly seatsFromMe: string[] = $derived.by(() => {
+        const order = this.gameState.turnManager.turnOrder
+        const start = Math.max(order.indexOf(this.myPlayer?.id ?? ''), 0)
+        return [...order.slice(start), ...order.slice(0, start)]
+    })
+
+    readonly declarerId: string | undefined = $derived(this.gameState.declarerId)
+
+    readonly playableCards: string[] = $derived(
+        this.canTake(ActionType.PlayCard) ? this.gameState.legalPlays(this.myPlayerId()) : []
+    )
+
+    readonly pickedCard: string | undefined = $derived.by(() => {
+        const picked = pickedToPlay(this.playSelection)
+        return picked !== undefined && this.playableCards.includes(picked) ? picked : undefined
+    })
+
+    readonly biddableBids: ContractBid[] = $derived(
+        this.canTake(ActionType.Bid)
+            ? this.gameState.auctionRules().biddable(this.myPlayerId())
+            : []
+    )
+
+    readonly pickedBid: ContractBid | undefined = $derived.by(() => {
+        const picked = pickedBidOf(this.bidSelection)
+        return picked !== undefined && this.biddableBids.some((bid) => sameBid(bid, picked))
+            ? picked
+            : undefined
+    })
+
+    readonly trumpChoices: Suit[] = $derived(
+        this.canTake(ActionType.NameTrump) ? this.gameState.trumpChoices() : []
+    )
+
+    readonly cardChoice: CardChoice | undefined = $derived.by(() => {
+        if (this.canTake(ActionType.Discard)) {
+            const due = this.gameState.discardsDue()
+            return { kind: 'discard', min: due, max: due }
+        }
+        if (!this.canTake(ActionType.Exchange)) {
+            return undefined
+        }
+        const { min, max } = this.gameState.exchangeLimits(this.myPlayerId())
+        return {
+            kind: this.machineState === MachineState.Deciding ? 'omkop' : 'exchange',
+            min,
+            max
+        }
+    })
+
+    readonly chosenCards: string[] = $derived.by(() => {
+        const hand = this.myHand
+        return this.cardChoice === undefined
+            ? []
+            : chosenCardsOf(this.cardsSelection).filter((cardId) => hand.includes(cardId))
+    })
+
+    // What the declarer would pay to surrender now, and before exchanging again.
+    readonly surrenderCost: Settlement | undefined = $derived(
+        this.canTake(ActionType.Surrender) ? this.gameState.surrenderSettlement() : undefined
+    )
+
+    readonly omkopCost: number | undefined = $derived(
+        this.cardChoice?.kind === 'omkop' ? this.gameState.omkopPinnar() : undefined
+    )
+
+    // The trick on the table. Each animated transition sets it to the trick it shows (a won trick
+    // while it is shown and taken), so arriving cards are drawn before the state swap.
+    shownTrick: ShownTrick = $derived(shownTrickOf(this.gameState, this.keepTricks))
+
+    readonly cardPlaces = new CardPlaces()
+
+    // Cards crossing the table in a deal, drawn only while they fly.
+    flyingCards: FlyingCard[] = $state([])
+
+    readonly cardFlights = new CardFlights(this.cardPlaces, {
+        show: (cards) => {
+            this.flyingCards = [...this.flyingCards, ...cards]
+        },
+        clear: () => {
+            this.flyingCards = []
+        },
+        isViewer: (playerId) => this.myPlayer?.id === playerId
+    })
+
+    readonly trickAnimator = new TrickAnimator(this.cardPlaces, this.cardFlights, {
+        present: (trick) => {
+            this.shownTrick = trick
+        },
+        keepsTricks: () => this.keepTricks
+    })
+
+    readonly dealAnimator = new DealAnimator(this.cardPlaces, this.cardFlights)
+
+    readonly lastHandResult: HandResult | undefined = $derived(
+        this.actions.findLast(isEndHand)?.metadata
+    )
+
+    // The summary of the hand just over shows until the next hand's first bid, and at the end.
+    readonly showsHandSummary = $derived(
+        this.lastHandResult !== undefined &&
+            ((this.machineState === MachineState.Bidding &&
+                this.gameState.auction.high === undefined) ||
+                this.machineState === MachineState.EndOfGame)
+    )
+
+    readonly canUndo = $derived(
+        this.isPlayable &&
+            !this.isViewingHistory &&
+            (this.hasLocalSelection || Boolean(this.undoableAction))
+    )
+
+    canTake(type: ActionType): boolean {
+        return this.canAct && this.validActionTypes.includes(type)
+    }
+
+    myPlayerId(): string {
+        assertExists(this.myPlayer, 'Only a seated player acts')
+        return this.myPlayer.id
+    }
+
+    wonTricksOf(playerId: string): number {
+        return wonTrickCount(this.gameState, playerId, this.keepTricks)
+    }
+
+    setHandHighToLow(highToLow: boolean) {
+        this.preferences.set({ handHighToLow: highToLow })
+    }
+
+    setKeepTricks(keep: boolean) {
+        this.preferences.set({ keepTricks: keep })
+    }
+
+    setPlayOnClick(oneClick: boolean) {
+        this.preferences.set({ playOnClick: oneClick })
+    }
+
+    setBidOnClick(oneClick: boolean) {
+        this.preferences.set({ bidOnClick: oneClick })
+    }
+
+    setLiftOnHover(lift: boolean) {
+        this.preferences.set({ liftOnHover: lift })
+    }
+
+    override async onGameStateChange(change: {
+        to: HydratedViraGameState
+        from?: HydratedViraGameState
+        action?: GameAction
+        animationContext: AnimationContext
+    }) {
+        await Promise.all([
+            this.trickAnimator.onGameStateChange(change),
+            this.dealAnimator.onGameStateChange(change)
+        ])
+    }
+
+    // Whether the hand may slide as a card opens for a look, after the player picks or focuses
+    // one. Every new state stops it, so the hand lays out a dealt, taken or played card at once
+    // and its cards move only with the animators.
+    handMayShift = $state(false)
+
+    override beforeNewState(transition: PresentedTransition) {
+        super.beforeNewState(transition)
+        this.handMayShift = false
+    }
+
+    // A click on a card in the hand: chooses it for a discard or exchange, or picks or plays it.
+    async clickCard(cardId: string) {
+        if (this.cardChoice) {
+            this.chooseCard(cardId)
+            return
+        }
+        await this.pickOrPlay(cardId)
+    }
+
+    // Choosing a card again takes it back out; no more are chosen than may be.
+    chooseCard(cardId: string) {
+        const choice = this.cardChoice
+        if (choice === undefined || !this.myHand.includes(cardId)) {
+            return
+        }
+        if (!this.chosenCards.includes(cardId) && this.chosenCards.length >= choice.max) {
+            return
+        }
+        this.handMayShift = true
+        this.cardsSelection = toggleCard(this.cardsSelection, cardId)
+    }
+
+    // The first click picks a card and a second on the same card plays it, unless one click plays.
+    async pickOrPlay(cardId: string) {
+        if (!this.playableCards.includes(cardId)) {
+            return
+        }
+        if (this.playsOnClick || this.pickedCard === cardId) {
+            await this.playCard(cardId)
+            return
+        }
+        this.handMayShift = true
+        this.playSelection = pickToPlay(cardId)
+    }
+
+    // The first click on the bid table picks a bid and a second on it bids, unless one click bids.
+    async pickOrBid(bid: ContractBid) {
+        if (!this.biddableBids.some((offered) => sameBid(offered, bid))) {
+            return
+        }
+        const picked = this.pickedBid
+        if (this.bidsOnClick || (picked !== undefined && sameBid(picked, bid))) {
+            await this.bid(bid)
+            return
+        }
+        this.bidSelection = pickBid(bid)
+    }
+
+    async bid(bid: ContractBid) {
+        await this.applyAction(this.createPlayerAction(Bid, { bid }))
+    }
+
+    async pass() {
+        await this.applyAction(this.createPlayerAction(Pass, {}))
+    }
+
+    async nameTrump(suit: Suit) {
+        await this.applyAction(this.createPlayerAction(NameTrump, { suit }))
+    }
+
+    async discardChosen() {
+        await this.applyAction(this.createPlayerAction(Discard, { cardIds: this.chosenCards }))
+    }
+
+    async exchangeChosen() {
+        await this.applyAction(
+            this.createPlayerAction(Exchange, { cardIds: this.chosenCards, revealsInfo: true })
+        )
+    }
+
+    async stand() {
+        await this.applyAction(this.createPlayerAction(Stand, {}))
+    }
+
+    async surrender() {
+        await this.applyAction(this.createPlayerAction(Surrender, {}))
+    }
+
+    async playCard(cardId: string) {
+        await this.applyAction(this.createPlayerAction(PlayCard, { cardId }))
+    }
+}

@@ -80,6 +80,7 @@ describe('a hand of begär', () => {
         })
         // The hand stops at the sixth trick, which settles it.
         expect(result?.record.declarerTricks).toBe(6)
+        expect(result?.record.tricksPlayed).toBe(6)
         expect(result?.unusedStock).toHaveLength(9)
         // The pool was empty, so everyone anted a bet before Forehand took one.
         expect(result?.record.antes).toBe(1)
@@ -95,9 +96,11 @@ describe('a hand of begär', () => {
         forehandDeclares(session, { contract: Contract.Begar, colour: BidColour.Plain })
         session.act(forehand, ActionType.NameTrump, { suit: Suit.Hearts })
         session.act(forehand, ActionType.Exchange, { cardIds: [] })
+        const quoted = session.hydrated().surrenderSettlement()
         session.act(forehand, ActionType.Surrender)
 
         const record = lastHandResult(session)?.record
+        expect(record?.settlement).toEqual(quoted)
         expect(record?.settlement).toEqual({
             outcome: 'simple',
             poolBetar: -1,
@@ -114,6 +117,7 @@ describe('a hand of begär', () => {
         forehandDeclares(session, { contract: Contract.NineSpel, colour: BidColour.Plain })
         session.act(forehand, ActionType.NameTrump, { suit: Suit.Clubs })
         session.act(forehand, ActionType.Exchange, { cardIds: [] })
+        expect(session.hydrated().omkopPinnar()).toBe(1)
 
         const [omkop] = session.act(forehand, ActionType.Exchange, {
             cardIds: cards(Suit.Hearts, '2', '3', '4', '5', '6')
@@ -265,6 +269,11 @@ describe('a solo', () => {
         const { session, forehand, middle } = suitedGame()
         forehandDeclares(session, { contract: Contract.Solo9, colour: BidColour.Plain })
         session.act(forehand, ActionType.NameTrump, { suit: Suit.Hearts })
+        expect(session.hydrated().surrenderSettlement()).toEqual({
+            outcome: 'codille',
+            poolBetar: -2,
+            pinnarPerOpponent: -8
+        })
         session.act(forehand, ActionType.Surrender)
         expect(lastHandResult(session)?.record.settlement).toEqual({
             outcome: 'codille',

@@ -1,0 +1,85 @@
+# Vira UI interaction visual contract
+
+## Visual intents
+
+### Seats
+
+- **Order:** I sit at the foot. Play runs clockwise, both in the rules and on screen: the next player to play sits on my left, the other on my right. The trick's places follow the seats.
+- **Larger screens:** the two other seats sit in the top corners, the table centre strip between them, and the bid table or the trick in the room above my seat.
+- **Phones** (640px wide or less): the table is 740 board pixels wide and as tall as the room's shape allows (900 to 1400). The side seats sit below the zoom controls, the centre strip below them across the table; the bid table is drawn 1.25 times larger to be tapped, and the trick grows into the room above my hand, up to 1.5 times.
+
+### Cards
+
+- **Faces** are drawn, not scanned: a French pack (spades, hearts, clubs, diamonds; A K Q J 10 … 2), hearts and diamonds red. A card's tooltip and accessible name are its full name ("Queen of hearts"); a card named in text is a small cream card with its index and suit sign.
+- **Backs** are a flat red stripe pattern inside a cream border.
+- **Depth** is a flat offset shape; there are no blurred shadows or filters (docs/phone-rendering.md).
+
+### Table centre
+
+- The **Preference** card lies face up, with a legend naming Preference (its suit), Second Preference (the other suit of its colour) and the rest Common.
+- The **stock** is a small pile of backs with its count; empty, a dashed outline.
+- The **pool** is a stack of chips with the betar in it.
+- While a hand is played, a gold line says how the declarer stands: "Bert has 3 tricks of 7", or in a misär "Bert has taken no trick".
+
+### Bidding
+
+- **The bid table** lies in the middle of the table for the auction, after the printed Vira bid table: three groups (With the stock, Solo, Solo misär), each contract on a row with its rank, a Plain / In colour / In Preference cell for suit contracts with its pinnar, and one cell for each misär. A cell's tooltip names the bid, what it pays and its pool rates.
+- **The high bid** carries a pawn in the bidder's colour. A plain "Passed" badge marks a seat that has passed; the high bidder's seat shows their bid.
+- **Trigger:** it is my turn. The bids I may make are gold-ringed buttons; the rest fade. A player ahead of the high bidder in precedence may hold: bids of equal value stay offered, the pawn's own cell among them. Forehand opens and is offered no Pass.
+- **One click or confirm** (Settings → To bid, `bidOnClick`, Click and confirm by default): under Click and confirm the first click picks a cell (green), and a second click on it or the "Bid …" button in the action area bids. Under One click a click bids at once. Pass is in the action area whenever a player may pass.
+- **Undo** takes back a picked bid first, then a bid or pass until the next player has acted.
+- Once the auction is won the bid table gives way to the trick area.
+
+### Trumps and cards
+
+- **Naming trumps:** when the bid allows more than one suit, the declarer is offered each allowed suit as a button with its sign, its category and its pinnar ("Hearts · Second Preference · 2 pinnar"). When only Preference is allowed the game names it itself and no button appears.
+- **Exchanging:** the declarer (and in turn each opponent) clicks cards in the hand to mark them for discard (orange outline, raised); the button reads "Keep my hand" with none marked, "Exchange 3 cards" with three. Cards drawn cannot be taken back, so an exchange cannot be undone.
+- **Consulting discards:** from my exchange or discard until the first card is led, my discards lie face up in a small row labelled "Your discards · until play starts" just above my hand at its right, and my history line names the cards I discarded and drew. From the first lead, and always in History View, the row is gone and the line reads "Bert exchanged 3 cards". Nobody else ever sees which cards I discarded or drew. **Source:** `consulting.ts`, tested in `consulting.spec.ts` and the harness test.
+- **Discarding** (vira, misär): "Discard 13 cards" is enabled once exactly that many are marked.
+- **Omköp:** after a first exchange the play-or-surrender panel adds a second choice, with its cost to each opponent, and an "Exchange again" button that needs at least one marked card.
+
+### Play or surrender
+
+- Before the opponents buy, or before play when they cannot, the declarer is asked: Play, or Surrender. The panel states what surrendering costs now ("Surrendering pays 1 bet into the pool and 1 pinne to each opponent").
+- Waiting players are told whose decision it is and what it is.
+
+### Playing a card
+
+- As in Coiffeur Jass: playable cards are ringed in gold, the rest dimmed; under **Click and confirm** (default) the first click raises a card and a second plays it; under **One click** (`playOnClick`) a click plays it. Dragging a playable card onto the table plays it either way. **Lift card under pointer** (`liftOnHover`) lifts the hovered card. Undo takes back a raised card first.
+
+### Tricks
+
+- A played card flies to its place; the trick's winner is ringed in blue and the trick slides to the winner's pile. With "Don't clear tricks" it stays until the next card is led. Each seat shows its pile and a count.
+
+### Settings
+
+- The gold gear in the header opens: **Hand** (Low → High, High → Low, Lift card under pointer), **To play cards** (One click, Click and confirm), **To bid** (One click, Click and confirm) and **Tricks** (Don't clear tricks). Every choice is the viewer's own, saved per account.
+
+### Header
+
+- "Hand 3/9", then "Bidding" during the auction, or a chip naming the declarer and contract ("Bert: 8-spel in colour, hearts trumps"). Undo and the gear sit at the right.
+
+### Player panels and score sheet
+
+- Each panel shows the player's balance in pinnar, signed, with "up 1 bet, 3 pinnar" beside it, their standing this hand ("Passed", the high bid, "Declarer"), cards in hand and tricks taken; its header holds Turn, Dealer and Forehand. Seat plates carry D and F chips.
+- The score sheet under the panels has a line per hand: number, declarer dot, bid and trump sign, Won / Lost / Codille / Surr. (and "(omköp)"), each player's change in pinnar and the pool after it; a Total line at the foot.
+
+### End of a hand
+
+- The hand summary opens over the table while the next hand is bid, until the first bid: the contract and declarer, the outcome with the tricks taken, a note when play stopped early ("Play stopped after trick 9: no later trick could change the payment"), the payment in words, any antes, each player's change this hand, the pool, and the stock left unseen during play, face up. Cards left in the players' hands are not shown. After the last deal it adds the pool shared out. Closing it hides it until the next hand ends; every hand's end in the history opens that hand's summary.
+
+## Coexistence and precedence
+
+- A raised card and keyboard focus: focus opens the focused card.
+- The hand summary and the bid table: the summary sits above; bidding closes it.
+- The settings menu sits above everything on the table.
+
+## Shared visual state
+
+- **Picked card** (`pickedCard`): the card raised for play. Produced by the hand; read by the hand and the action area. A staged local selection: Undo pops it first; it stops applying when the card is no longer playable; every presented transition clears it.
+- **Picked bid** (`pickedBid`): the cell picked on the bid table under Click and confirm. Produced by the bid table; read by the bid table and the action area. A staged local selection, cleared the same way; it stops applying when the bid is no longer biddable.
+- **Chosen cards** (`chosenCards`): the cards marked for discard or exchange. Produced by the hand; read by the hand and the action area. A stacked staged selection: Undo unmarks the last card first; every presented transition clears it.
+- **Shown trick** (`shownTrick`): the trick drawn on the table, as in Coiffeur Jass. History steps and Undo show the end state within 200ms.
+- **Flying cards** (`flyingCards`): the packets of a deal in flight. Set by the deal animator for a played deal only, cleared after its animation.
+- **Consultable discards** (`consultingDiscards`, `consultableActionIds`, `myDiscards`): derived from the displayed state and actions; false and empty in History View and once play starts.
+- **Hand may shift** (`handMayShift`): whether opening a card may slide its neighbours; every new state clears it.

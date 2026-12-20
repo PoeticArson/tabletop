@@ -1,0 +1,135 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// Plays through a hand in the dev harness, where one person takes every seat in turn.
+
+async function createGame(page: Page) {
+    await page.goto('/')
+    await page.locator('button', { hasText: '+' }).first().click()
+    await page.getByPlaceholder('choose a name for your game').fill('Smoke')
+    const names = page.getByPlaceholder('player name')
+    for (const [index, name] of ['Bert', 'Cora'].entries()) {
+        await names.nth(index + 1).fill(name)
+    }
+    await page
+        .getByPlaceholder('optional reproduction seed')
+        .fill('0123456789abcdef0123456789abcdef')
+    await page.locator('button', { hasText: 'Create Game' }).click()
+    await expect(page.locator('.action-area')).toContainText('open the bidding')
+}
+
+const area = (page: Page) => page.locator('.action-area')
+
+function begarInPreference(page: Page) {
+    return page.locator('.bid-table tr', { hasText: 'Begär' }).locator('button.bid').nth(2)
+}
+
+// Bert bids begär in Preference and both others pass.
+async function winBegar(page: Page) {
+    await begarInPreference(page).click()
+    await area(page).locator('button', { hasText: 'Bid Begär in Preference' }).click()
+    for (let pass = 0; pass < 2; pass++) {
+        const button = area(page).locator('button', { hasText: /^Pass$/ })
+        await expect(button).toBeVisible()
+        await button.click()
+    }
+    await expect(area(page)).toContainText('draw as many from the stock')
+}
+
+test('deals thirteen cards each, and Forehand opens the bidding on the bid table', async ({
+    page
+}) => {
+    await createGame(page)
+    await expect(page.locator('.hand .slot')).toHaveCount(13)
+    await expect(page.locator('.header')).toContainText('Bidding')
+    await expect(page.locator('.bid-table button.bid')).toHaveCount(45)
+    await expect(area(page).locator('button', { hasText: /^Pass$/ })).toHaveCount(0)
+})
+
+test('picks a bid, then confirms it; Undo takes back the pick first', async ({ page }) => {
+    await createGame(page)
+    await begarInPreference(page).click()
+    await expect(begarInPreference(page)).toHaveClass(/picked/)
+    await page.locator('.header .undo').click()
+    await expect(page.locator('.bid-table button.picked')).toHaveCount(0)
+    await begarInPreference(page).click()
+    await begarInPreference(page).click()
+    await expect(page.locator('.bid-table .pawn')).toHaveCount(1)
+    await expect(area(page).locator('button', { hasText: /^Pass$/ })).toBeVisible()
+})
+
+test('exchanges marked cards, then the declarer chooses to play or surrender', async ({ page }) => {
+    await createGame(page)
+    await winBegar(page)
+    await expect(area(page).locator('button', { hasText: 'Keep my hand' })).toBeVisible()
+    for (let index = 0; index < 2; index++) {
+        await page.locator('.hand .card.selectable:not(.marked)').first().click()
+    }
+    await area(page).locator('button', { hasText: 'Exchange 2 cards' }).click()
+    await expect(area(page)).toContainText('Surrendering pays')
+    await expect(area(page).locator('button', { hasText: 'Exchange again' })).toBeDisabled()
+    await expect(page.locator('.strip')).toContainText('11')
+})
+
+test('a surrender ends the hand and shows its summary with the unused stock', async ({ page }) => {
+    await createGame(page)
+    await winBegar(page)
+    await area(page).locator('button', { hasText: 'Keep my hand' }).click()
+    await area(page).locator('button', { hasText: 'Surrender' }).click()
+    const summary = page.locator('.summary')
+    await expect(summary).toContainText('Surrendered')
+    await expect(summary.locator('.stock .card')).toHaveCount(13)
+    await expect(page.locator('.header')).toContainText('Hand 2/9')
+    await summary.locator('.close').click()
+    await expect(summary).toHaveCount(0)
+})
+
+test('plays a card with two clicks after the opponents keep their hands', async ({ page }) => {
+    await createGame(page)
+    await winBegar(page)
+    await area(page).locator('button', { hasText: 'Keep my hand' }).click()
+    await area(page)
+        .locator('button', { hasText: /^Play$/ })
+        .click()
+    for (const opponent of ['Cora', 'Developer']) {
+        await expect(page.locator('.panel.active .player')).toHaveText(opponent)
+        await area(page).locator('button', { hasText: 'Keep my hand' }).click()
+    }
+    await expect(area(page)).toContainText('Play a card')
+    const card = page.locator('.hand .card.selectable').first()
+    await card.click()
+    await card.click()
+    await expect(page.locator('.trick .card')).toHaveCount(1)
+    await expect(page.locator('.panel.active .player')).toHaveText('Cora')
+})
+
+test('shows a player their own discards only until play starts, and nobody else ever', async ({
+    page
+}) => {
+    await createGame(page)
+    await winBegar(page)
+    for (let index = 0; index < 2; index++) {
+        await page.locator('.hand .card.selectable:not(.marked)').first().click()
+    }
+    await area(page).locator('button', { hasText: 'Exchange 2 cards' }).click()
+    const discards = page.locator('[aria-label="Your discards"] .card')
+    await expect(discards).toHaveCount(2)
+    await page.locator('button', { hasText: 'History' }).first().click()
+    const exchange = page.locator('.history .entry', { hasText: 'Bert exchanged' })
+    await expect(exchange.locator('.card')).toHaveCount(4)
+
+    await area(page)
+        .locator('button', { hasText: /^Play$/ })
+        .click()
+    await expect(page.locator('.me .plate .name')).toHaveText('Cora')
+    await expect(discards).toHaveCount(0)
+    await expect(exchange).toContainText('Bert exchanged 2 cards')
+    await expect(exchange.locator('.card')).toHaveCount(0)
+
+    await area(page).locator('button', { hasText: 'Keep my hand' }).click()
+    await expect(page.locator('.me .plate .name')).toHaveText('Developer')
+    await area(page).locator('button', { hasText: 'Keep my hand' }).click()
+    await expect(area(page)).toContainText('Play a card')
+    await expect(page.locator('.me .plate .name')).toHaveText('Bert')
+    await expect(discards).toHaveCount(0)
+    await expect(exchange.locator('.card')).toHaveCount(0)
+})
