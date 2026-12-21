@@ -43,12 +43,34 @@
     let closedAfterHand: number | undefined = $state()
     const handsPlayed = $derived(gameSession.gameState.ledger.length)
 
-    // A wheel over the summary scrolls it instead of zooming the table behind it; a pinch
-    // (ctrl-wheel) still zooms.
+    // A wheel over the summary scrolls it while it has further to scroll that way; otherwise, and
+    // for a pinch (ctrl-wheel), the wheel zooms the table as it does anywhere else (playtest: a
+    // summary that fits caught the wheel and nothing happened).
     function keepWheel(event: WheelEvent) {
-        if (!event.ctrlKey) {
-            event.stopPropagation()
+        if (event.ctrlKey || !(event.target instanceof Element)) {
+            return
         }
+        const zone = event.currentTarget as HTMLElement
+        for (
+            let node: Element | null = event.target;
+            node && node !== zone;
+            node = node.parentElement
+        ) {
+            if (canScroll(node, event.deltaY)) {
+                event.stopPropagation()
+                return
+            }
+        }
+    }
+
+    function canScroll(element: Element, deltaY: number): boolean {
+        const overflow = getComputedStyle(element).overflowY
+        if (overflow !== 'auto' && overflow !== 'scroll') {
+            return false
+        }
+        return deltaY < 0
+            ? element.scrollTop > 0
+            : element.scrollTop + element.clientHeight < element.scrollHeight - 1
     }
 </script>
 

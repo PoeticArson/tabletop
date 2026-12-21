@@ -80,6 +80,13 @@ test('a surrender ends the hand and shows its summary with the unused stock', as
     await expect(summary).toContainText('Surrendered')
     await expect(summary.locator('.stock .card')).toHaveCount(13)
     await expect(page.locator('.header')).toContainText('Hand 2/9')
+    // A wheel over a summary with nothing to scroll zooms the table, as it does anywhere else.
+    const box = await summary.boundingBox()
+    const width = async () => (await page.locator('.table').boundingBox())?.width ?? 0
+    const before = await width()
+    await page.mouse.move((box?.x ?? 0) + 40, (box?.y ?? 0) + 40)
+    await page.mouse.wheel(0, -100)
+    await expect.poll(width).toBeGreaterThan(before)
     await summary.locator('.close').click()
     await expect(summary).toHaveCount(0)
 })
@@ -200,7 +207,8 @@ test('names trumps among the turned cards, and draws them first', async ({ page 
     // They lie face up in the middle of the table, where the tricks will be played.
     const turned = page.locator('.center [aria-label="Turned up for trumps"]')
     await expect(turned.locator('.turned-card')).toHaveCount(2)
-    await expect(area(page).locator('button.suit')).toHaveText([/Hearts/, /Spades/])
+    // Left to right: the common suit, then hearts, which are Preference.
+    await expect(area(page).locator('button.suit')).toHaveText([/Spades/, /Hearts/])
     await area(page).locator('button', { hasText: 'Spades' }).click()
     const slots = page.locator('.hand .slot')
     await slots.nth(12).click({ position: { x: 6, y: 30 } })

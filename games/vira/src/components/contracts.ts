@@ -1,6 +1,6 @@
 import { assertExists } from '@tabletop/common'
 import * as Type from 'typebox'
-import { Suit, SuitCategory, Suits, partnerSuit } from './cards.js'
+import { Suit, SuitCategory, Suits, inTrumpOrder, partnerSuit } from './cards.js'
 
 // In the order of the Stockholm table.
 export enum Contract {
@@ -328,9 +328,9 @@ export function offeredBids(options: BidOptions): ContractBid[] {
 export function trumpsAllowed(colour: BidColour, preference: Suit): Suit[] {
     switch (colour) {
         case BidColour.Plain:
-            return [...Suits]
+            return inTrumpOrder(Suits, preference)
         case BidColour.Colour:
-            return [preference, partnerSuit(preference)]
+            return [partnerSuit(preference), preference]
         case BidColour.Preference:
             return [preference]
     }

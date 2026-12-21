@@ -110,8 +110,20 @@ describe('the Stockholm bid table', () => {
 
 describe('trumps a bid allows', () => {
     it('in colour, Preference or Second Preference; in Preference, Preference', () => {
-        expect(trumpsAllowed(BidColour.Plain, Suit.Hearts)).toHaveLength(4)
-        expect(trumpsAllowed(BidColour.Colour, Suit.Hearts)).toEqual([Suit.Hearts, Suit.Diamonds])
+        // Left to right: the common suits, Second Preference, then Preference.
+        expect(trumpsAllowed(BidColour.Plain, Suit.Hearts)).toEqual([
+            Suit.Clubs,
+            Suit.Spades,
+            Suit.Diamonds,
+            Suit.Hearts
+        ])
+        expect(trumpsAllowed(BidColour.Plain, Suit.Clubs)).toEqual([
+            Suit.Diamonds,
+            Suit.Hearts,
+            Suit.Spades,
+            Suit.Clubs
+        ])
+        expect(trumpsAllowed(BidColour.Colour, Suit.Hearts)).toEqual([Suit.Diamonds, Suit.Hearts])
         expect(trumpsAllowed(BidColour.Preference, Suit.Hearts)).toEqual([Suit.Hearts])
     })
 })

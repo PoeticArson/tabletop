@@ -113,3 +113,16 @@ export function suitCategory(suit: Suit, preference: Suit): SuitCategory {
     }
     return suit === partnerSuit(preference) ? SuitCategory.SecondPreference : SuitCategory.Common
 }
+
+const CategoryOrder: readonly SuitCategory[] = [
+    SuitCategory.Common,
+    SuitCategory.SecondPreference,
+    SuitCategory.Preference
+]
+
+// Suits as a choice of trumps reads them, left to right: the common suits, Second Preference,
+// then Preference, as the bid table's columns run (Plain, In colour, In Preference).
+export function inTrumpOrder(suits: readonly Suit[], preference: Suit): Suit[] {
+    const rank = (suit: Suit) => CategoryOrder.indexOf(suitCategory(suit, preference))
+    return Suits.filter((suit) => suits.includes(suit)).sort((a, b) => rank(a) - rank(b))
+}

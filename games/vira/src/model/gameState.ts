@@ -21,7 +21,7 @@ import {
     Suit,
     SuitCategory,
     SuitSchema,
-    Suits,
+    inTrumpOrder,
     suitCategory,
     suitOf
 } from '../components/cards.js'
@@ -332,8 +332,7 @@ export class HydratedViraGameState
 
     trumpChoices(): Suit[] {
         if (this.definition().stock === StockUse.Turn) {
-            const suits = new Set(this.turned.map(suitOf))
-            return Suits.filter((suit) => suits.has(suit))
+            return inTrumpOrder(this.turned.map(suitOf), this.preference())
         }
         const colour = this.currentBid().colour
         assertExists(colour, 'Only a suit contract has trumps')
