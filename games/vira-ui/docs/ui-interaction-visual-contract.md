@@ -25,6 +25,7 @@
 
 - **The bid table** lies in the middle of the table for the auction, after the printed Vira bid table: three groups (With the stock, Solo, Solo misär), each contract on a row with its rank, a Plain / In colour / In Preference cell for suit contracts with its pinnar, and one cell for each misär. A cell's tooltip names the bid, what it pays and its pool rates.
 - **The high bid** carries a pawn in the bidder's colour. A plain "Passed" badge marks a seat that has passed; the high bidder's seat shows their bid.
+- **The pawn moves** with the bidding: it drops onto the opening bid, slides to each higher bid (lifting as it goes), and hops when a bid is held, taking the holder's colour. Undo and history steps move it straight to its cell within 200ms. **Source:** `pawnAnimator.ts`.
 - **Trigger:** it is my turn. The bids I may make are gold-ringed buttons; the rest fade. A player ahead of the high bidder in precedence may hold: bids of equal value stay offered, the pawn's own cell among them, and the action area says so ("Björn bid 7-spel. You may hold it: choose it or a higher bid on the table…"); a player who may not hold is told to choose a higher bid. Forehand opens and is offered no Pass.
 - **One click or confirm** (Settings → To bid, `bidOnClick`, Click and confirm by default): under Click and confirm the first click picks a cell (green), and a second click on it or the "Bid …" button in the action area bids. Under One click a click bids at once. Pass is in the action area whenever a player may pass.
 - **Undo** takes back a picked bid first, then a bid or pass until the next player has acted.
@@ -37,6 +38,7 @@
 - **Consulting discards:** from my exchange or discard until the first card is led, my discards lie face up in a small row labelled "Your discards · until play starts" just above my hand at its right, and my history line names the cards I discarded and drew. From the first lead, and always in History View, the row is gone and the line reads "Bert exchanged 3 cards". Nobody else ever sees which cards I discarded or drew. **Source:** `consulting.ts`, tested in `consulting.spec.ts` and the harness test.
 - **Discarding** (vira, misär): "Discard 13 cards" is enabled once exactly that many are marked.
 - **Omköp:** after a first exchange the play-or-surrender panel adds a second choice, with its cost to each opponent, and an "Exchange again" button that needs at least one marked card.
+- **Cards in motion before play:** my discards fly face up, one after another, from my hand to the "Your discards" row, and the cards drawn for them then come from the stock face up into my hand. Another player's discards lift off their seat's backs, and as many backs fly to it from the stock. In vira the whole stock goes to the declarer as one packet. Undo and history steps move my own cards straight to where the step leaves them (to or from my discards, or the stock) within 200ms; other seats keep their count. **Source:** `exchangeAnimator.ts`, settled state tested in the harness test.
 
 ### Play or surrender
 
@@ -80,6 +82,7 @@
 - **Picked bid** (`pickedBid`): the cell picked on the bid table under Click and confirm. Produced by the bid table; read by the bid table and the action area. A staged local selection, cleared the same way; it stops applying when the bid is no longer biddable.
 - **Chosen cards** (`chosenCards`): the cards marked for discard or exchange. Produced by the hand; read by the hand and the action area. A stacked staged selection: Undo unmarks the last card first; every presented transition clears it.
 - **Shown trick** (`shownTrick`): the trick drawn on the table, as in Coiffeur Jass. History steps and Undo show the end state within 200ms.
-- **Flying cards** (`flyingCards`): the packets of a deal in flight. Set by the deal animator for a played deal only, cleared after its animation.
+- **Flying cards** (`flyingCards`): cards and packets in flight: a deal's packets, exchanged, discarded and drawn cards, and the stock taken in vira. Set by the deal and exchange animators, cleared after their animation.
+- **Shown high bid** (`shownHigh`): the high bid the pawn stands on. The pawn animator sets it to the new high bid before the state swap so the pawn can be drawn there and sent from where it stood; the state then supersedes it.
 - **Consultable discards** (`consultingDiscards`, `consultableActionIds`, `myDiscards`): derived from the displayed state and actions; false and empty in History View and once play starts.
 - **Hand may shift** (`handMayShift`): whether opening a card may slide its neighbours; every new state clears it.

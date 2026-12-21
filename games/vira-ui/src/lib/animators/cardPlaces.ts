@@ -27,6 +27,7 @@ export function register(elements: Map<string, HTMLElement>, key: string): Attac
 const Board = 'board'
 const MyHand = 'myHand'
 const Stock = 'stock'
+const MyDiscards = 'myDiscards'
 
 // Where cards are on the table, for the animators to fly them from and to. Each element registers
 // itself while it is mounted.
@@ -62,6 +63,11 @@ export class CardPlaces {
         return register(this.singles, Stock)
     }
 
+    // Where my discards lie beside my hand until play starts.
+    myDiscards(): Attachment<HTMLElement> {
+        return register(this.singles, MyDiscards)
+    }
+
     heldElement(cardId: string): HTMLElement | undefined {
         return this.held.get(cardId)
     }
@@ -94,5 +100,9 @@ export class CardPlaces {
 
     stockElement(): HTMLElement | undefined {
         return this.singles.get(Stock)
+    }
+
+    myDiscardsElement(): HTMLElement | undefined {
+        return this.singles.get(MyDiscards)
     }
 }

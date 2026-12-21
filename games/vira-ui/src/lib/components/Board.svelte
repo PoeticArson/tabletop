@@ -100,7 +100,7 @@
         </div>
     {/if}
     <div class="me">
-        <div class="my-discards"><MyDiscards /></div>
+        <div class="my-discards" {@attach gameSession.cardPlaces.myDiscards()}><MyDiscards /></div>
         <div data-drop-edge><Seat playerId={seats[0]} showBacks={false} /></div>
         <Hand cardWidth={narrow.current ? 132 : 112} width={narrow.current ? 724 : 1000} />
     </div>

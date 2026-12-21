@@ -154,3 +154,30 @@ test('tells a player ahead of the high bidder that they may hold, and the next o
     await expect(area(page)).toContainText('Anna bid 7-spel. Choose a higher bid')
     await expect(area(page)).not.toContainText('hold')
 })
+
+test('slides the pawn to a higher bid and leaves it standing on that cell', async ({ page }) => {
+    await openScenario(page, 'Holding a bid')
+    const nine = page.locator('.bid-table tr', { hasText: '9-spel' }).first()
+    await nine.locator('button.bid').nth(2).click()
+    await area(page).locator('button', { hasText: 'Bid 9-spel in Preference' }).click()
+    await expect(nine.locator('td.high .pawn')).toHaveCount(1)
+    await expect(page.locator('.bid-table .pawn')).toHaveCount(1)
+    await expect(page.locator('.bid-table .pawn')).not.toHaveAttribute('style', /transform/)
+})
+
+test('an exchange flies the discards beside the hand and settles a full hand', async ({ page }) => {
+    await openScenario(page, 'Declarers exchange')
+    const slots = page.locator('.hand .slot')
+    for (const index of [9, 10, 11, 12]) {
+        await slots.nth(index).click()
+    }
+    await area(page).locator('button', { hasText: 'Exchange 4 cards' }).click()
+    await expect(area(page)).toContainText('Exchange again')
+    await expect(page.locator('.flights .flying')).toHaveCount(0)
+    await expect(slots).toHaveCount(13)
+    await expect(page.locator('[aria-label="Your discards"] .card')).toHaveCount(4)
+    const hidden = await slots.evaluateAll(
+        (elements) => elements.filter((element) => getComputedStyle(element).opacity !== '1').length
+    )
+    expect(hidden).toBe(0)
+})

@@ -10,7 +10,8 @@
     const gameSession = getGameSession()
     const groups = bidTable()
     const state = $derived(gameSession.gameState)
-    const high = $derived(state.auction.high)
+    // The pawn animator shows a new high bid before the state swap.
+    const high = $derived(gameSession.shownHigh)
     const preference = $derived(suitOf(state.preferenceCard))
     const bidding = $derived(gameSession.biddableBids.length > 0)
     const pawnFill = $derived(
@@ -87,21 +88,27 @@
                                     >
                                 {/if}
                                 {#if isHigh(cell.bid)}
-                                    <svg class="pawn" viewBox="-16 -22 32 40" aria-hidden="true">
-                                        <ellipse
-                                            cx="0"
-                                            cy="12"
-                                            rx="13"
-                                            ry="5"
-                                            fill="rgb(0 0 0 / 0.35)"
-                                        ></ellipse>
-                                        <path
-                                            d="M-11 12 C-9 0 -5 -3 -5 -8 A7 7 0 1 1 5 -8 C5 -3 9 0 11 12 Z"
-                                            fill={pawnFill}
-                                            stroke="#1b1206"
-                                            stroke-width="1.6"
-                                        ></path>
-                                    </svg>
+                                    <span class="pawn-spot" aria-hidden="true"
+                                        ><span
+                                            class="pawn"
+                                            {@attach gameSession.pawnAnimator.pawn()}
+                                            ><svg viewBox="-16 -22 32 40">
+                                                <ellipse
+                                                    cx="0"
+                                                    cy="12"
+                                                    rx="13"
+                                                    ry="5"
+                                                    fill="rgb(0 0 0 / 0.35)"
+                                                ></ellipse>
+                                                <path
+                                                    d="M-11 12 C-9 0 -5 -3 -5 -8 A7 7 0 1 1 5 -8 C5 -3 9 0 11 12 Z"
+                                                    fill={pawnFill}
+                                                    stroke="#1b1206"
+                                                    stroke-width="1.6"
+                                                ></path>
+                                            </svg></span
+                                        ></span
+                                    >
                                 {/if}
                             </td>
                         {/each}
@@ -227,8 +234,9 @@
         background: #bfe3c9;
     }
 
-    /* The pawn stands on the high bid, over its number. */
-    .pawn {
+    /* The pawn stands on the high bid, over its number. The spot centres it; the pawn inside is
+       the pawn animator's, which owns its transform. */
+    .pawn-spot {
         position: absolute;
         left: 50%;
         top: 50%;
@@ -236,6 +244,18 @@
         height: 32px;
         transform: translate(-50%, -62%);
         pointer-events: none;
+    }
+
+    .pawn {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .pawn svg {
+        display: block;
+        width: 100%;
+        height: 100%;
     }
 
     .high .value,

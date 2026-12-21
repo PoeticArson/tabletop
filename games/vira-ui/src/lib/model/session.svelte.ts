@@ -20,6 +20,7 @@ import {
     Stand,
     Surrender,
     ViraPreferenceDefinition,
+    type Auction,
     type ContractBid,
     type HandResult,
     type HydratedViraGameState,
@@ -30,7 +31,9 @@ import {
 } from '@tabletop/vira'
 import { CardPlaces } from '$lib/animators/cardPlaces.js'
 import { DealAnimator } from '$lib/animators/dealAnimator.js'
+import { ExchangeAnimator } from '$lib/animators/exchangeAnimator.js'
 import { CardFlights, type FlyingCard } from '$lib/animators/flights.js'
+import { PawnAnimator } from '$lib/animators/pawnAnimator.js'
 import { TrickAnimator } from '$lib/animators/trickAnimator.js'
 import type { Names } from '$lib/utils/actionDescription.js'
 import { sortHand } from '$lib/utils/handOrder.js'
@@ -235,6 +238,18 @@ export class ViraGameSession extends GameSession<ViraProjectedState, HydratedVir
 
     readonly dealAnimator = new DealAnimator(this.cardPlaces, this.cardFlights)
 
+    readonly exchangeAnimator = new ExchangeAnimator(this.cardPlaces, this.cardFlights)
+
+    // The high bid the pawn stands on. The pawn animator sets it to a new high bid before the
+    // state swap, so the pawn can be drawn there and sent from where it stood.
+    shownHigh: Auction['high'] = $derived(this.gameState.auction.high)
+
+    readonly pawnAnimator = new PawnAnimator({
+        present: (high) => {
+            this.shownHigh = high
+        }
+    })
+
     readonly lastHandResult: HandResult | undefined = $derived(
         this.actions.findLast(isEndHand)?.metadata
     )
@@ -294,7 +309,9 @@ export class ViraGameSession extends GameSession<ViraProjectedState, HydratedVir
     }) {
         await Promise.all([
             this.trickAnimator.onGameStateChange(change),
-            this.dealAnimator.onGameStateChange(change)
+            this.dealAnimator.onGameStateChange(change),
+            this.exchangeAnimator.onGameStateChange(change),
+            this.pawnAnimator.onGameStateChange(change)
         ])
     }
 
