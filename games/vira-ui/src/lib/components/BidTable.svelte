@@ -9,6 +9,7 @@
     } from '@tabletop/vira'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { BidGroupKind, bidTable, cellTitle, ColourColumns } from '$lib/utils/bidTable.js'
+    import { contractSummary } from '$lib/utils/contractSummary.js'
     import { colourName } from '$lib/utils/contractText.js'
     import SuitIcon from './SuitIcon.svelte'
 
@@ -80,7 +81,9 @@
                 {#each group.rows as row (row.contract)}
                     <tr>
                         <td class="rank">{row.rank}</td>
-                        <th scope="row" class="name">{row.name}</th>
+                        <th scope="row" class="name" title={contractSummary(row.contract)}>
+                            {row.name}
+                        </th>
                         {#each row.cells as cell (cell.bid.colour ?? 'misar')}
                             {@const biddable = isBiddable(cell.bid)}
                             {@const pinnar = cell.turnedPinnar ?? [cell.pinnar]}

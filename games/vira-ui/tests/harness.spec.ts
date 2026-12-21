@@ -197,6 +197,9 @@ test('lets the declarer of a solo upgrade it on the bid table', async ({ page })
 test('names trumps among the turned cards, and draws them first', async ({ page }) => {
     await openScenario(page, 'Vingel')
     await expect(area(page)).toContainText('Name trumps from the cards turned up for Vingel 6')
+    // They lie face up in the middle of the table, where the tricks will be played.
+    const turned = page.locator('.center [aria-label="Turned up for trumps"]')
+    await expect(turned.locator('.turned-card')).toHaveCount(2)
     await expect(area(page).locator('button.suit')).toHaveText([/Hearts/, /Spades/])
     await area(page).locator('button', { hasText: 'Spades' }).click()
     const slots = page.locator('.hand .slot')
@@ -215,7 +218,7 @@ test('turns again for new trumps after the first exchange', async ({ page }) => 
     await openScenario(page, 'Turning again')
     await expect(area(page)).toContainText('Or turn again, with no pinnar to pay')
     await area(page).locator('button', { hasText: 'Turn again' }).click()
-    await expect(page.locator('[aria-label="Turned up for trumps"]')).toHaveCount(1)
+    await expect(page.locator('.center [aria-label="Turned up for trumps"]')).toHaveCount(1)
     await expect(area(page)).toContainText('Choose at least 1 card')
 })
 
@@ -250,4 +253,28 @@ test('lets a köpmisär declarer buy exactly the same number again', async ({ pa
     await expect(area(page)).toContainText('Play Köpmisär 3, or surrender?')
     await expect(area(page).locator('button', { hasText: 'Exchange again' })).toHaveCount(0)
     await expect(page.locator('.stock .count')).toHaveText('7')
+})
+
+test('shows the stakes of the contract being played', async ({ page }) => {
+    await openScenario(page, 'Early end')
+    const stakes = page.locator('.stakes')
+    await expect(stakes).toContainText('7-spel: take 7 tricks or more')
+    await expect(stakes).toContainText('1 pinne each (Preference trumps)')
+    await expect(stakes).toContainText('Pool: won +1 bet, lost −1 bet, codille −2 betar')
+})
+
+test('summarises a contract when its name on the bid table is hovered', async ({ page }) => {
+    await createGame(page)
+    await expect(page.locator('.bid-table th.name', { hasText: 'Vingel 7' })).toHaveAttribute(
+        'title',
+        /^Vingel 7: the top 2 cards of the stock are turned face up/
+    )
+})
+
+test('says who dealt the first hand at the foot of the history', async ({ page }) => {
+    await openScenario(page, 'Holding a bid')
+    await page.locator('button', { hasText: 'History' }).first().click()
+    await expect(page.locator('.history li').last()).toContainText(
+        /Cecilia dealt hand 1\. 2.? was turned: hearts are Preference/
+    )
 })

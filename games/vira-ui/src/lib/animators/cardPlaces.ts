@@ -37,6 +37,16 @@ export class CardPlaces {
     private seats = new Map<string, HTMLElement>()
     private trickPiles = new Map<string, HTMLElement>()
     private singles = new Map<string, HTMLElement>()
+    // Cards turned up for trumps in the middle of the table.
+    private turned = new Map<string, HTMLElement>()
+
+    turnedCard(cardId: string): Attachment<HTMLElement> {
+        return register(this.turned, cardId)
+    }
+
+    turnedElement(cardId: string): HTMLElement | undefined {
+        return this.turned.get(cardId)
+    }
 
     heldCard(cardId: string): Attachment<HTMLElement> {
         return register(this.held, cardId)

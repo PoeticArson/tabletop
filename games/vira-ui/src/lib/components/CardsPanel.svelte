@@ -73,9 +73,13 @@
                 class="choice strong"
                 disabled={!ready}
                 onclick={() => gameSession.exchangeChosen()}
-                >{chosen === 0 && choice.min === 0
-                    ? 'Keep my hand'
-                    : `Exchange ${cardsWord(chosen)}`}</button
+                >{ready
+                    ? chosen === 0
+                        ? 'Keep my hand'
+                        : `Exchange ${cardsWord(chosen)}`
+                    : choice.min === choice.max
+                      ? `Exchange: ${chosen} of ${choice.max} chosen`
+                      : `Exchange: choose at least ${cardsWord(choice.min)}`}</button
             >
         {/if}
     </div>

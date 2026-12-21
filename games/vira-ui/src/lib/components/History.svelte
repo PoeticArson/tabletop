@@ -2,6 +2,7 @@
     import type { HandResult } from '@tabletop/vira'
     import { CalledGameDescription } from '@tabletop/frontend-components'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
+    import { firstDealLine } from '$lib/utils/actionDescription.js'
     import { historyEntries } from '$lib/utils/history.js'
     import ActionText from './ActionText.svelte'
     import HandSummary from './HandSummary.svelte'
@@ -11,6 +12,8 @@
     const entries = $derived(
         historyEntries(gameSession.actions, names, gameSession.consultableActionIds)
     )
+
+    const firstDeal = $derived(firstDealLine(gameSession.gameState, names))
 
     let opened: HandResult | undefined = $state()
     let dialog: HTMLDialogElement | undefined = $state()
@@ -64,6 +67,11 @@
     {/each}
     {#if gameSession.hasCompleteHistory}
         <li class="deal">Hand 1</li>
+        {#if firstDeal}
+            <li class="entry" style:--seat={seatColor(undefined)}>
+                <ActionText line={firstDeal} />.
+            </li>
+        {/if}
     {:else}
         <li class="deal loading">Reading earlier history…</li>
     {/if}

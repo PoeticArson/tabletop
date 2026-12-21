@@ -12,6 +12,7 @@
     import Seat from './Seat.svelte'
     import TableCentre from './TableCentre.svelte'
     import TrickArea from './TrickArea.svelte'
+    import TurnedCards from './TurnedCards.svelte'
 
     let { room }: { room?: { width: number; height: number } } = $props()
 
@@ -67,6 +68,8 @@
     <div class="strip"><TableCentre /></div>
     {#if showsBidTable}
         <div class="bids"><BidTable /></div>
+    {:else if gameSession.shownTurned.length > 0}
+        <div class="center"><TurnedCards /></div>
     {:else}
         <div class="center"><TrickArea captionInside={narrow.current} /></div>
     {/if}

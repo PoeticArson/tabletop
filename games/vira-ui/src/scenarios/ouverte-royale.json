@@ -37,10 +37,10 @@
   "activePlayerIds": [
    "p1"
   ],
-  "createdAt": "2026-12-21T07:31:16.852Z",
+  "createdAt": "2026-12-21T08:21:41.433Z",
   "storage": "remote",
   "category": "standard",
-  "startedAt": "2026-12-21T07:31:16.852Z",
+  "startedAt": "2026-12-21T08:21:41.434Z",
   "protectedInformation": true,
   "progress": {
    "fraction": 0,
@@ -49,7 +49,7 @@
  },
  "state": {
   "systemVersion": 3,
-  "id": "NCsTfn84pSQYHq6b0NZf9",
+  "id": "zVhCqAp8Mbg1sASaMTZ05",
   "gameId": "scenario-ouverte-royale",
   "seed": 3367980177,
   "prng": {
@@ -243,7 +243,7 @@
    "bid": {
     "contract": "soloGrandeMisarOuverteRoyale"
    },
-   "createdAt": "2026-12-21T07:31:16.853Z",
+   "createdAt": "2026-12-21T08:21:41.435Z",
    "index": 0,
    "undoPatch": [
     {
@@ -290,7 +290,7 @@
    "playerId": "p2",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T07:31:16.854Z",
+   "createdAt": "2026-12-21T08:21:41.435Z",
    "index": 1,
    "undoPatch": [
     {
@@ -338,7 +338,7 @@
    "playerId": "p0",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T07:31:16.854Z",
+   "createdAt": "2026-12-21T08:21:41.435Z",
    "index": 2,
    "undoPatch": [
     {
@@ -395,7 +395,7 @@
    "source": "system",
    "type": "ShowHand",
    "revealsInfo": true,
-   "createdAt": "2026-12-21T07:31:16.854Z",
+   "createdAt": "2026-12-21T08:21:41.435Z",
    "metadata": {
     "cardIds": [
      "hearts-2",

@@ -37,10 +37,10 @@
   "activePlayerIds": [
    "p2"
   ],
-  "createdAt": "2026-12-21T07:31:16.839Z",
+  "createdAt": "2026-12-21T08:21:41.421Z",
   "storage": "remote",
   "category": "standard",
-  "startedAt": "2026-12-21T07:31:16.839Z",
+  "startedAt": "2026-12-21T08:21:41.421Z",
   "protectedInformation": true,
   "progress": {
    "fraction": 0,
@@ -49,7 +49,7 @@
  },
  "state": {
   "systemVersion": 3,
-  "id": "u7wAGEfd92wQ9sCq6gXLq",
+  "id": "J7lMBEnqNLf576l3Yp-E7",
   "gameId": "scenario-opponents-buy",
   "seed": 3367980177,
   "prng": {
@@ -265,7 +265,7 @@
     "contract": "begar",
     "colour": "plain"
    },
-   "createdAt": "2026-12-21T07:31:16.841Z",
+   "createdAt": "2026-12-21T08:21:41.423Z",
    "index": 0,
    "undoPatch": [
     {
@@ -312,7 +312,7 @@
    "playerId": "p2",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T07:31:16.842Z",
+   "createdAt": "2026-12-21T08:21:41.423Z",
    "index": 1,
    "undoPatch": [
     {
@@ -360,7 +360,7 @@
    "playerId": "p0",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T07:31:16.842Z",
+   "createdAt": "2026-12-21T08:21:41.423Z",
    "index": 2,
    "undoPatch": [
     {
@@ -417,7 +417,7 @@
    "source": "user",
    "type": "NameTrump",
    "suit": "spades",
-   "createdAt": "2026-12-21T07:31:16.842Z",
+   "createdAt": "2026-12-21T08:21:41.423Z",
    "index": 3,
    "undoPatch": [
     {
@@ -471,7 +471,7 @@
     "diamonds-6",
     "clubs-2"
    ],
-   "createdAt": "2026-12-21T07:31:16.843Z",
+   "createdAt": "2026-12-21T08:21:41.424Z",
    "metadata": {
     "count": 8,
     "drawn": [
@@ -579,7 +579,7 @@
    "playerId": "p1",
    "source": "user",
    "type": "Stand",
-   "createdAt": "2026-12-21T07:31:16.843Z",
+   "createdAt": "2026-12-21T08:21:41.425Z",
    "index": 5,
    "undoPatch": [
     {

@@ -37,10 +37,10 @@
   "activePlayerIds": [
    "p1"
   ],
-  "createdAt": "2026-12-21T07:31:16.810Z",
+  "createdAt": "2026-12-21T08:21:41.391Z",
   "storage": "remote",
   "category": "standard",
-  "startedAt": "2026-12-21T07:31:16.811Z",
+  "startedAt": "2026-12-21T08:21:41.392Z",
   "protectedInformation": true,
   "progress": {
    "fraction": 0,
@@ -49,7 +49,7 @@
  },
  "state": {
   "systemVersion": 3,
-  "id": "CRODor_0ZJQCvc52P6KQe",
+  "id": "smVuN0oJZ2YN0Eki1bYpH",
   "gameId": "scenario-holding-a-bid",
   "seed": 3367980177,
   "prng": {
@@ -239,7 +239,7 @@
     "contract": "begar",
     "colour": "plain"
    },
-   "createdAt": "2026-12-21T07:31:16.820Z",
+   "createdAt": "2026-12-21T08:21:41.401Z",
    "index": 0,
    "undoPatch": [
     {
@@ -290,7 +290,7 @@
     "contract": "sevenSpel",
     "colour": "plain"
    },
-   "createdAt": "2026-12-21T07:31:16.821Z",
+   "createdAt": "2026-12-21T08:21:41.402Z",
    "index": 1,
    "undoPatch": [
     {
@@ -344,7 +344,7 @@
    "playerId": "p0",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T07:31:16.822Z",
+   "createdAt": "2026-12-21T08:21:41.403Z",
    "index": 2,
    "undoPatch": [
     {

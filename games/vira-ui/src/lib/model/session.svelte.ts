@@ -36,6 +36,7 @@ import { DealAnimator } from '$lib/animators/dealAnimator.js'
 import { ExchangeAnimator } from '$lib/animators/exchangeAnimator.js'
 import { CardFlights, type FlyingCard } from '$lib/animators/flights.js'
 import { PawnAnimator } from '$lib/animators/pawnAnimator.js'
+import { TurnedAnimator } from '$lib/animators/turnedAnimator.js'
 import { TrickAnimator } from '$lib/animators/trickAnimator.js'
 import type { Names } from '$lib/utils/actionDescription.js'
 import { sortHand } from '$lib/utils/handOrder.js'
@@ -265,6 +266,16 @@ export class ViraGameSession extends GameSession<ViraProjectedState, HydratedVir
         }
     })
 
+    // The cards turned up for trumps in the middle of the table. The turned-card animator sets them
+    // before the state swap, so they can fly in from the stock.
+    shownTurned: string[] = $derived(this.gameState.turned)
+
+    readonly turnedAnimator = new TurnedAnimator(this.cardPlaces, {
+        present: (cardIds) => {
+            this.shownTurned = cardIds
+        }
+    })
+
     readonly lastHandResult: HandResult | undefined = $derived(
         this.actions.findLast(isEndHand)?.metadata
     )
@@ -326,7 +337,8 @@ export class ViraGameSession extends GameSession<ViraProjectedState, HydratedVir
             this.trickAnimator.onGameStateChange(change),
             this.dealAnimator.onGameStateChange(change),
             this.exchangeAnimator.onGameStateChange(change),
-            this.pawnAnimator.onGameStateChange(change)
+            this.pawnAnimator.onGameStateChange(change),
+            this.turnedAnimator.onGameStateChange(change)
         ])
     }
 

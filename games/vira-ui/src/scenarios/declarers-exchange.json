@@ -37,10 +37,10 @@
   "activePlayerIds": [
    "p1"
   ],
-  "createdAt": "2026-12-21T07:31:16.825Z",
+  "createdAt": "2026-12-21T08:21:41.407Z",
   "storage": "remote",
   "category": "standard",
-  "startedAt": "2026-12-21T07:31:16.825Z",
+  "startedAt": "2026-12-21T08:21:41.407Z",
   "protectedInformation": true,
   "progress": {
    "fraction": 0,
@@ -49,7 +49,7 @@
  },
  "state": {
   "systemVersion": 3,
-  "id": "C6hJI079He7a50IhLtnj8",
+  "id": "jLa6mWaH6RkextJQRS7kA",
   "gameId": "scenario-declarers-exchange",
   "seed": 3367980177,
   "prng": {
@@ -252,7 +252,7 @@
     "contract": "sevenSpel",
     "colour": "colour"
    },
-   "createdAt": "2026-12-21T07:31:16.827Z",
+   "createdAt": "2026-12-21T08:21:41.410Z",
    "index": 0,
    "undoPatch": [
     {
@@ -299,7 +299,7 @@
    "playerId": "p2",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T07:31:16.828Z",
+   "createdAt": "2026-12-21T08:21:41.410Z",
    "index": 1,
    "undoPatch": [
     {
@@ -347,7 +347,7 @@
    "playerId": "p0",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T07:31:16.828Z",
+   "createdAt": "2026-12-21T08:21:41.411Z",
    "index": 2,
    "undoPatch": [
     {
@@ -404,7 +404,7 @@
    "source": "user",
    "type": "NameTrump",
    "suit": "hearts",
-   "createdAt": "2026-12-21T07:31:16.829Z",
+   "createdAt": "2026-12-21T08:21:41.411Z",
    "index": 3,
    "undoPatch": [
     {

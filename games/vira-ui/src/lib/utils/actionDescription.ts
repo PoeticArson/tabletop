@@ -26,6 +26,7 @@ import {
     StockUse,
     type ContractBid,
     type Exchange,
+    type HydratedViraGameState,
     type HandResult
 } from '@tabletop/vira'
 import { capitalized, shortCard, suitName } from './cardFaces.js'
@@ -106,6 +107,33 @@ function handEndLine(result: HandResult, names: Names): ActionLine {
     return { text: parts.join('. '), cardIds: result.unusedStock }
 }
 
+// "Cecilia dealt hand 1. 2♥ was turned: hearts are Preference".
+export function dealLine(
+    deal: { dealerId: string; deal: number; preferenceCard: string },
+    names: Names
+): ActionLine {
+    const preference = suitName(card(deal.preferenceCard).suit)
+    return {
+        text: `${names.name(deal.dealerId)} dealt hand ${deal.deal}. ${shortCard(deal.preferenceCard)} was turned: ${preference} are Preference`,
+        cardIds: [deal.preferenceCard]
+    }
+}
+
+// The first hand is dealt as the game starts, with no action of its own: its dealer and
+// Preference card are in its score-sheet record, or, while it is played, in the state.
+export function firstDealLine(state: HydratedViraGameState, names: Names): ActionLine | undefined {
+    const [first] = state.ledger
+    if (first !== undefined) {
+        return dealLine({ ...first, deal: 1 }, names)
+    }
+    return state.dealNumber() === 1
+        ? dealLine(
+              { dealerId: state.dealerId, deal: 1, preferenceCard: state.preferenceCard },
+              names
+          )
+        : undefined
+}
+
 // Why the game named trumps itself: the bid was in Preference, or the cards turned up for trumps
 // were all of one suit.
 function soleTrumpReason(bid: ContractBid | undefined): string {
@@ -127,12 +155,7 @@ export function actionLine(
     const declarer = hand.declarerId ? names.name(hand.declarerId) : 'The declarer'
     switch (true) {
         case isDealHand(action):
-            return action.metadata
-                ? {
-                      text: `${names.name(action.metadata.dealerId)} dealt hand ${action.metadata.deal}. ${shortCard(action.metadata.preferenceCard)} was turned: ${suitName(card(action.metadata.preferenceCard).suit)} are Preference`,
-                      cardIds: [action.metadata.preferenceCard]
-                  }
-                : undefined
+            return action.metadata ? dealLine(action.metadata, names) : undefined
         case isBid(action):
             return { text: `${who} bid ${bidText(action.bid)}` }
         case isPass(action):

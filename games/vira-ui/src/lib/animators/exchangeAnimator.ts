@@ -35,6 +35,8 @@ type Timeline = AnimationContext['actionTimeline']
 // The states before the first lead, when hands change by exchanges and discards.
 const BeforePlay: ReadonlySet<MachineState> = new Set([
     MachineState.Bidding,
+    MachineState.Upgrading,
+    MachineState.Turning,
     MachineState.NamingTrump,
     MachineState.TakingStock,
     MachineState.Discarding,
@@ -97,7 +99,14 @@ export class ExchangeAnimator {
             this.liftBacks(backs, timeline)
         }
         if (isExchange(action)) {
-            const draws = this.draws(playerId, action.metadata?.drawn, count, action.id)
+            const draws = this.draws(
+                playerId,
+                action.metadata?.drawn,
+                count,
+                action.id,
+                from.turned,
+                timeline
+            )
             flights.push(...draws)
             // The seat keeps its count: each lifted back returns as a drawn card lands on it.
             backs.forEach((back, index) => {
@@ -146,12 +155,16 @@ export class ExchangeAnimator {
         })
     }
 
-    // The cards drawn from the stock, after the discards: face up when they are mine to see.
+    // The cards drawn from the stock, after the discards: face up when they are mine to see. The
+    // cards turned up for trumps are drawn first, face up for everyone, from the middle of the
+    // table, each leaving its place as its copy sets off.
     private draws(
         playerId: string,
         drawn: readonly string[] | undefined,
         count: number,
-        key: string
+        key: string,
+        turned: readonly string[],
+        timeline: Timeline
     ): Flight[] {
         const stock = this.stockSpot()
         const landing = this.flights.landingFor(playerId)
@@ -160,13 +173,27 @@ export class ExchangeAnimator {
         }
         const start = ACTION.discard + ACTION.drawAfter - ACTION.discard / 2
         return Array.from({ length: count }, (_, index) => {
+            const at = start + index * ACTION.drawStagger
+            const turnedId = turned[index]
+            const turnedElement = turnedId ? this.places.turnedElement(turnedId) : undefined
+            if (turnedId && turnedElement) {
+                timeline.set(turnedElement, { opacity: 0 }, at)
+                return {
+                    key: `${key}-draw-${index}`,
+                    cardId: turnedId,
+                    from: { element: turnedElement, cardWidth: layoutWidthOf(turnedElement) },
+                    to: landing,
+                    at,
+                    duration: ACTION.draw
+                }
+            }
             const cardId = this.flights.isViewer(playerId) ? drawn?.[index] : undefined
             return {
                 key: `${key}-draw-${index}`,
                 ...(cardId === undefined ? {} : { cardId }),
                 from: stock,
                 to: landing,
-                at: start + index * ACTION.drawStagger,
+                at,
                 duration: ACTION.draw
             }
         })
