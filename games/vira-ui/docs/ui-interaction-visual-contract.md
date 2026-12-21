@@ -25,7 +25,7 @@
 
 - **The bid table** lies in the middle of the table for the auction, after the printed Vira bid table: three groups (With the stock, Solo, Solo misär), each contract on a row with its rank, a Plain / In colour / In Preference cell for suit contracts with its pinnar, and one cell for each misär. A cell's tooltip names the bid, what it pays and its pool rates.
 - **The high bid** carries a pawn in the bidder's colour. A plain "Passed" badge marks a seat that has passed; the high bidder's seat shows their bid.
-- **Trigger:** it is my turn. The bids I may make are gold-ringed buttons; the rest fade. A player ahead of the high bidder in precedence may hold: bids of equal value stay offered, the pawn's own cell among them. Forehand opens and is offered no Pass.
+- **Trigger:** it is my turn. The bids I may make are gold-ringed buttons; the rest fade. A player ahead of the high bidder in precedence may hold: bids of equal value stay offered, the pawn's own cell among them, and the action area says so ("Björn bid 7-spel. You may hold it: choose it or a higher bid on the table…"); a player who may not hold is told to choose a higher bid. Forehand opens and is offered no Pass.
 - **One click or confirm** (Settings → To bid, `bidOnClick`, Click and confirm by default): under Click and confirm the first click picks a cell (green), and a second click on it or the "Bid …" button in the action area bids. Under One click a click bids at once. Pass is in the action area whenever a player may pass.
 - **Undo** takes back a picked bid first, then a bid or pass until the next player has acted.
 - Once the auction is won the bid table gives way to the trick area.

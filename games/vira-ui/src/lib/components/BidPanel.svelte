@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { ActionType } from '@tabletop/vira'
+    import { ActionType, sameBid } from '@tabletop/vira'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { bidText } from '$lib/utils/contractText.js'
 
@@ -9,6 +9,11 @@
     const high = $derived(state.auction.high)
     const canPass = $derived(gameSession.canTake(ActionType.Pass))
     const picked = $derived(gameSession.pickedBid)
+    // A player ahead of the high bidder in precedence may hold: bid the same again.
+    const mayHold = $derived(
+        high !== undefined && gameSession.biddableBids.some((bid) => sameBid(bid, high.bid))
+    )
+    const confirm = $derived(gameSession.bidsOnClick ? '' : ' and confirm it')
 </script>
 
 <div class="panel">
@@ -16,12 +21,14 @@
         {#if picked}
             Bid {bidText(picked)}? Click it again on the table, or press Bid.
         {:else if high}
-            {gameSession.getPlayerName(high.playerId)} bid {bidText(high.bid)}. Choose a higher bid
-            on the table{gameSession.bidsOnClick ? '' : ' and confirm it'}, or pass.
+            {gameSession.getPlayerName(high.playerId)} bid {bidText(high.bid)}.
+            {#if mayHold}
+                You may hold it: choose it or a higher bid on the table{confirm}, or pass.
+            {:else}
+                Choose a higher bid on the table{confirm}, or pass.
+            {/if}
         {:else}
-            You open the bidding: choose a bid on the table{gameSession.bidsOnClick
-                ? ''
-                : ' and confirm it'}.
+            You open the bidding: choose a bid on the table{confirm}.
         {/if}
     </p>
     <div class="buttons">

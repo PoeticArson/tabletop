@@ -133,3 +133,24 @@ test('shows a player their own discards only until play starts, and nobody else 
     await expect(discards).toHaveCount(0)
     await expect(exchange.locator('.card')).toHaveCount(0)
 })
+
+async function openScenario(page: Page, name: string) {
+    await page.goto('/')
+    await page.locator('button', { hasText: 'Scenarios' }).click()
+    await page
+        .locator('li', { hasText: new RegExp(`^\\s*${name}`) })
+        .first()
+        .click()
+}
+
+test('tells a player ahead of the high bidder that they may hold, and the next one not', async ({
+    page
+}) => {
+    await openScenario(page, 'Holding a bid')
+    await expect(area(page)).toContainText('Björn bid 7-spel. You may hold it')
+    const sevenSpel = page.locator('.bid-table tr', { hasText: '7-spel' }).first()
+    await sevenSpel.locator('button.bid.hold').click()
+    await area(page).locator('button', { hasText: 'Bid 7-spel' }).click()
+    await expect(area(page)).toContainText('Anna bid 7-spel. Choose a higher bid')
+    await expect(area(page)).not.toContainText('hold')
+})
