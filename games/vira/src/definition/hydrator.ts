@@ -11,6 +11,9 @@ import { HydratedShowHand, isShowHand } from '../actions/showHand.js'
 import { HydratedStand, isStand } from '../actions/stand.js'
 import { HydratedSurrender, isSurrender } from '../actions/surrender.js'
 import { HydratedTakeStock, isTakeStock } from '../actions/takeStock.js'
+import { HydratedTurnAgain, isTurnAgain } from '../actions/turnAgain.js'
+import { HydratedTurnCards, isTurnCards } from '../actions/turnCards.js'
+import { HydratedUpgrade, isUpgrade } from '../actions/upgrade.js'
 import { HydratedViraGameState, type ViraProjectedState } from '../model/gameState.js'
 
 export class ViraHydrator implements GameHydrator<ViraProjectedState, HydratedViraGameState> {
@@ -22,6 +25,12 @@ export class ViraHydrator implements GameHydrator<ViraProjectedState, HydratedVi
                 return new HydratedBid(data)
             case isPass(data):
                 return new HydratedPass(data)
+            case isUpgrade(data):
+                return new HydratedUpgrade(data)
+            case isTurnCards(data):
+                return new HydratedTurnCards(data)
+            case isTurnAgain(data):
+                return new HydratedTurnAgain(data)
             case isNameTrump(data):
                 return new HydratedNameTrump(data)
             case isTakeStock(data):

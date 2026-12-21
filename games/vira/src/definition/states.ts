@@ -1,6 +1,8 @@
 export enum MachineState {
     Dealing = 'Dealing',
     Bidding = 'Bidding',
+    Upgrading = 'Upgrading',
+    Turning = 'Turning',
     NamingTrump = 'NamingTrump',
     TakingStock = 'TakingStock',
     Discarding = 'Discarding',

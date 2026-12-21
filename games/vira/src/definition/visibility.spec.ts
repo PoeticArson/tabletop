@@ -51,6 +51,25 @@ describe('what each Perspective sees', () => {
         }
     })
 
+    it('shows the cards turned for trumps to everyone, and still nobody the stock', () => {
+        const session = startTestGame()
+        suitedDeal(session)
+        forehandDeclares(session, { contract: Contract.Vingel6 })
+        const turnCards = session.actions.find((action) => action.type === ActionType.TurnCards)
+        assert(turnCards !== undefined, 'The game turned cards')
+        for (const perspective of perspectives(session.state)) {
+            const view = project(session, perspective)
+            expect(view.turned).toEqual(cards(Suit.Clubs, 'A', 'K'))
+            expect(view.stock).toBeUndefined()
+            const seen = ViraRuntime.visibility.actions.project(turnCards, perspective, {
+                config: session.game.config
+            })
+            expect('metadata' in seen && seen.metadata).toEqual({
+                cardIds: cards(Suit.Clubs, 'A', 'K')
+            })
+        }
+    })
+
     it('shows an exchange’s discards and draws only to the player exchanging', () => {
         const session = startTestGame()
         suitedDeal(session)

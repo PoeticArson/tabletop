@@ -4,7 +4,8 @@ import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedViraGameState } from '../model/gameState.js'
 
-// The declarer's first exchange in begär and the spel.
+// The declarer's first exchange in begär, the spel and köpmisär, and each exchange after turning
+// cards in turné, vingel and tringel.
 export class ExchangingStateHandler implements MachineStateHandler<
     HydratedExchange,
     HydratedViraGameState

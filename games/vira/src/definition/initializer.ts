@@ -18,7 +18,7 @@ import {
 } from '../model/gameState.js'
 import { newPlayerState } from '../model/playerState.js'
 import { ViraColors } from './colors.js'
-import { dealsFor } from './config.js'
+import { dealsFor, tringelFor } from './config.js'
 import { MachineState } from './states.js'
 
 export class ViraGameInitializer
@@ -56,13 +56,16 @@ export class ViraGameInitializer
             turnManager,
             roundManager: HydratedRoundManager.generate(),
             totalDeals: dealsFor(game.config),
+            tringel: tringelFor(game.config),
             dealerId,
             preferenceCard: 'clubs-A',
             stock: [],
             stockCount: 0,
             pool: 0,
             auction: newAuction(dealerId),
+            turned: [],
             declarerExchanges: 0,
+            omkopPinnar: 0,
             exchangedIds: [],
             surrendered: false,
             tricks: [],

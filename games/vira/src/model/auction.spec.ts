@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BidColour, Contract, type ContractBid } from '../components/contracts.js'
+import { BidColour, BidLadder, Contract, type ContractBid } from '../components/contracts.js'
 import { AuctionRules, newAuction } from './auction.js'
 
 const Seats = ['fore', 'middle', 'dealer']
@@ -9,7 +9,7 @@ const begarInColour: ContractBid = { contract: Contract.Begar, colour: BidColour
 
 function auction() {
     const state = newAuction('fore')
-    return { state, rules: new AuctionRules(state, Seats) }
+    return { state, rules: new AuctionRules(state, Seats, BidLadder) }
 }
 
 describe('the auction', () => {

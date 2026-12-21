@@ -165,6 +165,10 @@ export function forehandDeclares(session: TestSession, bid: ContractBid): string
     session.act(forehand, ActionType.Bid, { bid })
     session.act(session.activePlayerId(), ActionType.Pass)
     session.act(session.activePlayerId(), ActionType.Pass)
+    // A won solo or köpmisär is kept as bid.
+    if (session.state.machineState === MachineState.Upgrading) {
+        session.act(forehand, ActionType.Upgrade, { bid })
+    }
     return forehand
 }
 

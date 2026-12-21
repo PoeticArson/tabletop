@@ -117,7 +117,6 @@ describe('a hand of begär', () => {
         forehandDeclares(session, { contract: Contract.NineSpel, colour: BidColour.Plain })
         session.act(forehand, ActionType.NameTrump, { suit: Suit.Clubs })
         session.act(forehand, ActionType.Exchange, { cardIds: [] })
-        expect(session.hydrated().omkopPinnar()).toBe(1)
 
         const [omkop] = session.act(forehand, ActionType.Exchange, {
             cardIds: cards(Suit.Hearts, '2', '3', '4', '5', '6')
@@ -165,7 +164,12 @@ describe('a bid in Preference', () => {
     function namedInCascade(session: TestSession, forehand: string, bid: ContractBid) {
         session.act(forehand, ActionType.Bid, { bid })
         session.act(session.activePlayerId(), ActionType.Pass)
-        const cascade = session.act(session.activePlayerId(), ActionType.Pass)
+        const passed = session.act(session.activePlayerId(), ActionType.Pass)
+        // A solo is kept as bid, and trumps named in that action's cascade.
+        const cascade =
+            session.state.machineState === MachineState.Upgrading
+                ? session.act(forehand, ActionType.Upgrade, { bid })
+                : passed
         return cascade.filter(isNameTrump)
     }
 

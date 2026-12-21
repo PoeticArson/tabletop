@@ -2,6 +2,7 @@ import * as Type from 'typebox'
 import {
     BaseConfigurator,
     ConfigOptionType,
+    type BooleanConfigOption,
     type GameConfig,
     type GameConfigOptions
 } from '@tabletop/common'
@@ -17,8 +18,19 @@ export enum Deals {
 
 export type ViraGameConfig = Type.Static<typeof ViraGameConfig>
 export const ViraGameConfig = Type.Object({
-    deals: Type.Enum(Deals)
+    deals: Type.Enum(Deals),
+    tringel: Type.Optional(Type.Boolean())
 })
+
+// Gallardo: the Sydgöken tournaments forbid tringel 9.
+const tringelOption: BooleanConfigOption = {
+    id: 'tringel',
+    type: ConfigOptionType.Boolean,
+    name: 'Tringel 9',
+    description:
+        'Offer tringel 9, the bid with the biggest swings. Tournaments leave it out, so that one careless tringel cannot decide a game.',
+    default: true
+}
 
 export const ViraGameConfigOptions: GameConfigOptions = [
     {
@@ -33,12 +45,17 @@ export const ViraGameConfigOptions: GameConfigOptions = [
             { name: 'Long (12 deals, as in a tournament)', value: Deals.Long }
         ],
         alwaysShow: true
-    }
+    },
+    tringelOption
 ]
 
 export function dealsFor(config: GameConfig | undefined): number {
     const deals = Object.values(Deals).find((value) => value === config?.deals) ?? Deals.Normal
     return Number(deals)
+}
+
+export function tringelFor(config: GameConfig | undefined): boolean {
+    return config?.tringel !== false
 }
 
 export class ViraConfigurator extends BaseConfigurator {

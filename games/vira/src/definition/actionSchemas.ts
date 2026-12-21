@@ -11,12 +11,18 @@ import { ShowHand } from '../actions/showHand.js'
 import { Stand } from '../actions/stand.js'
 import { Surrender } from '../actions/surrender.js'
 import { TakeStock } from '../actions/takeStock.js'
+import { TurnAgain } from '../actions/turnAgain.js'
+import { TurnCards } from '../actions/turnCards.js'
+import { Upgrade } from '../actions/upgrade.js'
 import { ActionType } from './actions.js'
 
 export const ViraActionSchemas = {
     [ActionType.DealHand]: DealHand,
     [ActionType.Bid]: Bid,
     [ActionType.Pass]: Pass,
+    [ActionType.Upgrade]: Upgrade,
+    [ActionType.TurnCards]: TurnCards,
+    [ActionType.TurnAgain]: TurnAgain,
     [ActionType.NameTrump]: NameTrump,
     [ActionType.TakeStock]: TakeStock,
     [ActionType.Discard]: Discard,

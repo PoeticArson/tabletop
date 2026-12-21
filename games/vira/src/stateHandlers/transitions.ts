@@ -4,12 +4,24 @@ import type { HydratedViraGameState } from '../model/gameState.js'
 
 export function afterAuction(state: HydratedViraGameState): MachineState {
     state.closeAuction()
+    return state.mayUpgrade() ? MachineState.Upgrading : afterContract(state)
+}
+
+// Once the contract is settled, upgraded or not.
+export function afterContract(state: HydratedViraGameState): MachineState {
     const definition = state.definition()
-    if (definition.stock === StockUse.WholeStock) {
-        return MachineState.TakingStock
+    switch (definition.stock) {
+        case StockUse.WholeStock:
+            return MachineState.TakingStock
+        case StockUse.Turn:
+            return MachineState.Turning
     }
     if (definition.kind === 'suit') {
         return MachineState.NamingTrump
+    }
+    // Köpmisär buys before anything else.
+    if (definition.stock === StockUse.Purchase) {
+        return MachineState.Exchanging
     }
     return state.discardsDue() > 0 ? MachineState.Discarding : beforeDeciding(state)
 }
@@ -17,6 +29,7 @@ export function afterAuction(state: HydratedViraGameState): MachineState {
 export function afterTrump(state: HydratedViraGameState): MachineState {
     switch (state.definition().stock) {
         case StockUse.Purchase:
+        case StockUse.Turn:
             return MachineState.Exchanging
         case StockUse.WholeStock:
             return MachineState.Deciding
@@ -25,11 +38,22 @@ export function afterTrump(state: HydratedViraGameState): MachineState {
     }
 }
 
-// Vira names trumps after discarding; a petite misär goes on towards the opponents' exchange.
+// Vira names trumps after discarding; a petite misär goes on towards the declarer's decision; a
+// köpmisär, whose declarer has decided to play, to the opponents' exchange (Pagat).
 export function afterDiscard(state: HydratedViraGameState): MachineState {
-    return state.definition().stock === StockUse.WholeStock
-        ? MachineState.NamingTrump
-        : beforeDeciding(state)
+    switch (state.definition().stock) {
+        case StockUse.WholeStock:
+            return MachineState.NamingTrump
+        case StockUse.Purchase:
+            return toOpponentsExchange(state)
+        default:
+            return beforeDeciding(state)
+    }
+}
+
+// The declarer plays: a köpmisär first discards down to its playing hand.
+export function afterStanding(state: HydratedViraGameState): MachineState {
+    return state.discardsDue() > 0 ? MachineState.Discarding : toOpponentsExchange(state)
 }
 
 // Pagat: an ouverte royale hand is laid face up before the opponents exchange, so before the

@@ -21,12 +21,16 @@ import {
     Suit,
     SuitCategory,
     SuitSchema,
+    Suits,
     suitCategory,
     suitOf
 } from '../components/cards.js'
 import {
+    bidValue,
     ContractBid,
     Exposure,
+    offeredBids,
+    sameBid,
     StockUse,
     definitionOf,
     trumpsAllowed,
@@ -93,6 +97,8 @@ export const ViraGameState = Type.Object({
     machineState: Type.Enum(MachineState),
     roundManager: RoundManager,
     totalDeals: Type.Integer({ minimum: 1 }),
+    // Whether the game was set up to offer tringel 9.
+    tringel: Type.Boolean(),
     dealerId: Type.String(),
     // Its suit is Preference this hand.
     preferenceCard: CardIdSchema,
@@ -104,8 +110,12 @@ export const ViraGameState = Type.Object({
     declarerId: Type.Optional(Type.String()),
     bid: Type.Optional(ContractBid),
     trump: Type.Optional(SuitSchema),
+    // Turné, vingel, tringel: the top cards of the stock, turned face up for trumps until drawn.
+    turned: Type.Array(CardIdSchema),
     // How many times the declarer has exchanged with the stock: omköp is the second.
     declarerExchanges: Type.Integer({ minimum: 0 }),
+    // The pinnar the declarer paid each opponent before omköp or turning again.
+    omkopPinnar: Type.Integer({ minimum: 0 }),
     // Opponents who have had their turn to exchange.
     exchangedIds: Type.Array(Type.String()),
     // The declarer whose hand lies face up.
@@ -138,6 +148,7 @@ export class HydratedViraGameState
     declare result?: GameResult
     declare winningPlayerIds: string[]
     declare totalDeals: number
+    declare tringel: boolean
     declare dealerId: string
     declare preferenceCard: string
     declare stock?: string[]
@@ -147,7 +158,9 @@ export class HydratedViraGameState
     declare declarerId?: string
     declare bid?: ContractBid
     declare trump?: Suit
+    declare turned: string[]
     declare declarerExchanges: number
+    declare omkopPinnar: number
     declare exchangedIds: string[]
     declare shownHandId?: string
     declare surrendered: boolean
@@ -222,7 +235,9 @@ export class HydratedViraGameState
         this.declarerId = undefined
         this.bid = undefined
         this.trump = undefined
+        this.turned = []
         this.declarerExchanges = 0
+        this.omkopPinnar = 0
         this.exchangedIds = []
         this.shownHandId = undefined
         this.surrendered = false
@@ -247,8 +262,12 @@ export class HydratedViraGameState
         return suitOf(this.preferenceCard)
     }
 
+    offeredBids(): ContractBid[] {
+        return offeredBids({ tringel: this.tringel })
+    }
+
     auctionRules(): AuctionRules {
-        return new AuctionRules(this.auction, this.seats())
+        return new AuctionRules(this.auction, this.seats(), this.offeredBids())
     }
 
     closeAuction() {
@@ -271,6 +290,32 @@ export class HydratedViraGameState
         return definitionOf(this.currentBid().contract)
     }
 
+    // Gallardo: a won solo or köpmisär may be upgraded to any higher contract of its type. The bid
+    // won is among the choices, to keep it.
+    upgrades(): ContractBid[] {
+        const type = this.definition().upgrade
+        if (type === undefined) {
+            return []
+        }
+        const value = bidValue(this.currentBid())
+        return this.offeredBids().filter(
+            (bid) => definitionOf(bid.contract).upgrade === type && bidValue(bid) >= value
+        )
+    }
+
+    mayUpgrade(): boolean {
+        return this.upgrades().length > 1
+    }
+
+    upgrade(playerId: string, bid: ContractBid) {
+        assert(this.isDeclarer(playerId), `${playerId} is not the declarer`)
+        assert(
+            this.upgrades().some((upgrade) => sameBid(upgrade, bid)),
+            `${bid.contract} is not an upgrade`
+        )
+        this.bid = bid
+    }
+
     isDeclarer(playerId: string): boolean {
         return playerId === this.declarerId
     }
@@ -283,6 +328,10 @@ export class HydratedViraGameState
     }
 
     trumpChoices(): Suit[] {
+        if (this.definition().stock === StockUse.Turn) {
+            const suits = new Set(this.turned.map(suitOf))
+            return Suits.filter((suit) => suits.has(suit))
+        }
         const colour = this.currentBid().colour
         assertExists(colour, 'Only a suit contract has trumps')
         return trumpsAllowed(colour, this.preference())
@@ -309,6 +358,40 @@ export class HydratedViraGameState
         this.stockCount = 0
     }
 
+    // Turné, vingel, tringel: the top 1, 2 or 3 cards of the stock are turned face up. Returns them.
+    turnCards(): string[] {
+        const count = this.turnedCount()
+        assert(count > 0, 'Only turné, vingel and tringel turn cards')
+        this.turned = this.knownStock().slice(0, count)
+        return [...this.turned]
+    }
+
+    private turnedCount(): number {
+        const definition = this.definition()
+        return definition.kind === 'suit' ? (definition.turned ?? 0) : 0
+    }
+
+    // Pagat: turning again needs one more card in the stock than are turned.
+    mayTurnAgain(): boolean {
+        return (
+            this.definition().stock === StockUse.Turn &&
+            this.declarerExchanges === 1 &&
+            this.stockCount > this.turnedCount()
+        )
+    }
+
+    // Before turning again the declarer pays each opponent as for a simple loss in the first
+    // trumps, then names trumps afresh. Returns the pinnar paid each opponent.
+    turnAgain(playerId: string): number {
+        assert(this.isDeclarer(playerId), `${playerId} is not the declarer`)
+        assert(this.mayTurnAgain(), 'The declarer may not turn again')
+        const pinnar = this.omkopRate()
+        this.payOpponents(-pinnar)
+        this.omkopPinnar = pinnar
+        this.trump = undefined
+        return pinnar
+    }
+
     // The cards the declarer plays with.
     declarerHandSize(): number {
         const definition = this.definition()
@@ -316,7 +399,7 @@ export class HydratedViraGameState
     }
 
     // Down to the declarer's playing hand: 13 after picking up the stock in vira, one card in
-    // petite misär.
+    // petite misär and in köpmisär 2 to 6, two in köpmisär 1.
     discardsDue(): number {
         return this.player(this.currentDeclarerId()).handCount - this.declarerHandSize()
     }
@@ -327,18 +410,36 @@ export class HydratedViraGameState
         this.player(playerId).discard(cardIds)
     }
 
-    // The declarer exchanges in begär and the spel, the second time (omköp) at least one card.
+    // The declarer exchanges in begär, the spel and köpmisär, and exchanges again (omköp) while
+    // the stock holds enough. Turné, vingel and tringel exchange after turning cards.
     mayDeclarerExchange(): boolean {
+        if (this.definition().stock === StockUse.Turn) {
+            return this.turned.length > 0
+        }
         return (
             this.definition().stock === StockUse.Purchase &&
             this.declarerExchanges < 2 &&
-            (this.declarerExchanges === 0 || this.stockCount > 0)
+            (this.declarerExchanges === 0 ||
+                this.stockCount >= Math.max(1, this.exchangeLimits(this.currentDeclarerId()).min))
         )
     }
 
+    // An opponent exchanges up to what is left. The declarer exchanges any number, at least one in
+    // omköp; exactly the bid's number in köpmisär; at least as many as were turned in turné,
+    // vingel and tringel.
     exchangeLimits(playerId: string): { min: number; max: number } {
-        const omkop = this.isDeclarer(playerId) && this.declarerExchanges === 1
-        return { min: omkop ? 1 : 0, max: this.stockCount }
+        const max = this.stockCount
+        if (!this.isDeclarer(playerId)) {
+            return { min: 0, max }
+        }
+        const definition = this.definition()
+        if (definition.kind === 'misar' && definition.buy !== undefined) {
+            return { min: definition.buy, max: definition.buy }
+        }
+        if (definition.stock === StockUse.Turn) {
+            return { min: this.turnedCount(), max }
+        }
+        return { min: this.declarerExchanges === 1 ? 1 : 0, max }
     }
 
     // Returns the cards drawn, and before omköp the pinnar the declarer pays each opponent.
@@ -354,11 +455,13 @@ export class HydratedViraGameState
         let omkopPinnar: number | undefined
         if (this.isDeclarer(playerId)) {
             assert(this.mayDeclarerExchange(), 'The declarer may not exchange')
-            if (this.declarerExchanges === 1) {
-                omkopPinnar = this.omkopPinnar()
+            if (this.declarerExchanges === 1 && this.definition().stock === StockUse.Purchase) {
+                omkopPinnar = this.omkopRate()
                 this.payOpponents(-omkopPinnar)
+                this.omkopPinnar = omkopPinnar
             }
             this.declarerExchanges += 1
+            this.turned = []
         } else {
             assert(playerId === this.nextExchangerId(), `${playerId} may not exchange now`)
             this.exchangedIds.push(playerId)
@@ -397,8 +500,8 @@ export class HydratedViraGameState
     }
 
     // Before omköp the declarer pays each opponent as for a simple loss in the trumps named.
-    omkopPinnar(): number {
-        return pinnarRate(this.definition(), this.trumpCategory())
+    omkopRate(): number {
+        return pinnarRate(this.definition(), this.settlementCategory())
     }
 
     surrender(playerId: string) {
@@ -505,12 +608,9 @@ export class HydratedViraGameState
             .map((player) => player.playerId)
     }
 
-    // What paying for omköp did to a player's balance earlier in the hand.
+    // What paying for omköp or a second turn did to a player's balance earlier in the hand.
     private omkopChange(playerId: string): number {
-        if (this.declarerExchanges < 2) {
-            return 0
-        }
-        const rate = this.omkopPinnar()
+        const rate = this.omkopPinnar
         return this.isDeclarer(playerId) ? -rate * this.opponentIds().length : rate
     }
 

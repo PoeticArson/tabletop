@@ -1,6 +1,6 @@
 import * as Type from 'typebox'
 import { assert, assertExists } from '@tabletop/common'
-import { BidLadder, bidValue, ContractBid, isWellFormedBid } from '../components/contracts.js'
+import { bidValue, ContractBid, isWellFormedBid } from '../components/contracts.js'
 
 export type HighBid = Type.Static<typeof HighBid>
 export const HighBid = Type.Object({
@@ -21,11 +21,12 @@ export function newAuction(forehandId: string): Auction {
 }
 
 // `seats` lists the players from Forehand clockwise, which is also their precedence for equal
-// bids.
+// bids; `ladder` the bids the game offers, lowest first.
 export class AuctionRules {
     constructor(
         private readonly auction: Auction,
-        private readonly seats: readonly string[]
+        private readonly seats: readonly string[],
+        private readonly ladder: readonly ContractBid[]
     ) {}
 
     isOver(): boolean {
@@ -38,7 +39,7 @@ export class AuctionRules {
         if (this.isOver() || playerId !== this.auction.bidderId || !isWellFormedBid(bid)) {
             return false
         }
-        if (!BidLadder.some((offered) => bidValue(offered) === bidValue(bid))) {
+        if (!this.ladder.some((offered) => bidValue(offered) === bidValue(bid))) {
             return false
         }
         const high = this.auction.high
@@ -51,7 +52,7 @@ export class AuctionRules {
     }
 
     biddable(playerId: string): ContractBid[] {
-        return BidLadder.filter((bid) => this.canBid(playerId, bid))
+        return this.ladder.filter((bid) => this.canBid(playerId, bid))
     }
 
     // Pagat: Forehand opens and may not pass.
