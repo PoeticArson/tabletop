@@ -199,8 +199,8 @@ describe('köpmisär', () => {
         expect(lastRecord(session)?.tricksPlayed).toBeLessThanOrEqual(11)
     })
 
-    it('surrenders for a simple loss', () => {
-        const { session, forehand } = suitedGame()
+    it('surrenders for a simple loss, and the record names the dealer and Preference', () => {
+        const { session, forehand, dealer } = suitedGame()
         forehandDeclares(session, { contract: Contract.KopMisar4 })
         session.act(forehand, ActionType.Exchange, {
             cardIds: cards(Suit.Hearts, 'A', 'K', 'Q', 'J')
@@ -210,6 +210,10 @@ describe('köpmisär', () => {
             outcome: 'simple',
             poolBetar: -1,
             pinnarPerOpponent: -1
+        })
+        expect(lastRecord(session)).toMatchObject({
+            dealerId: dealer,
+            preferenceCard: cards(Suit.Hearts, '2')[0]
         })
     })
 })

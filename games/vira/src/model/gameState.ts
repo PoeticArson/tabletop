@@ -65,6 +65,9 @@ export const PinnarChange = Type.Object({
 export type HandRecord = Type.Static<typeof HandRecord>
 export const HandRecord = Type.Object({
     deal: Type.Integer({ minimum: 1 }),
+    dealerId: Type.String(),
+    // Its suit was Preference this hand.
+    preferenceCard: CardIdSchema,
     declarerId: Type.String(),
     bid: ContractBid,
     trump: Type.Optional(SuitSchema),
@@ -572,6 +575,8 @@ export class HydratedViraGameState
         this.payOpponents(settlement.pinnarPerOpponent)
         const record: HandRecord = {
             deal: this.dealNumber(),
+            dealerId: this.dealerId,
+            preferenceCard: this.preferenceCard,
             declarerId,
             bid,
             ...(this.trump === undefined ? {} : { trump: this.trump }),
