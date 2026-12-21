@@ -28,7 +28,8 @@
    }
   ],
   "config": {
-   "deals": "9"
+   "deals": "9",
+   "tringel": true
   },
   "hotseat": false,
   "winningPlayerIds": [],
@@ -36,10 +37,10 @@
   "activePlayerIds": [
    "p2"
   ],
-  "createdAt": "2026-12-21T04:47:02.288Z",
+  "createdAt": "2026-12-21T07:31:16.839Z",
   "storage": "remote",
   "category": "standard",
-  "startedAt": "2026-12-21T04:47:02.288Z",
+  "startedAt": "2026-12-21T07:31:16.839Z",
   "protectedInformation": true,
   "progress": {
    "fraction": 0,
@@ -48,7 +49,7 @@
  },
  "state": {
   "systemVersion": 3,
-  "id": "CXeX6VWpSsjyn1pXR0Zp8",
+  "id": "u7wAGEfd92wQ9sCq6gXLq",
   "gameId": "scenario-opponents-buy",
   "seed": 3367980177,
   "prng": {
@@ -213,6 +214,7 @@
    ]
   },
   "totalDeals": 9,
+  "tringel": true,
   "dealerId": "p0",
   "preferenceCard": "hearts-2",
   "stock": [
@@ -238,7 +240,9 @@
     }
    }
   },
+  "turned": [],
   "declarerExchanges": 1,
+  "omkopPinnar": 0,
   "exchangedIds": [],
   "surrendered": false,
   "tricks": [],
@@ -261,7 +265,7 @@
     "contract": "begar",
     "colour": "plain"
    },
-   "createdAt": "2026-12-21T04:47:02.290Z",
+   "createdAt": "2026-12-21T07:31:16.841Z",
    "index": 0,
    "undoPatch": [
     {
@@ -308,7 +312,7 @@
    "playerId": "p2",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T04:47:02.291Z",
+   "createdAt": "2026-12-21T07:31:16.842Z",
    "index": 1,
    "undoPatch": [
     {
@@ -356,7 +360,7 @@
    "playerId": "p0",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T04:47:02.291Z",
+   "createdAt": "2026-12-21T07:31:16.842Z",
    "index": 2,
    "undoPatch": [
     {
@@ -413,7 +417,7 @@
    "source": "user",
    "type": "NameTrump",
    "suit": "spades",
-   "createdAt": "2026-12-21T04:47:02.291Z",
+   "createdAt": "2026-12-21T07:31:16.842Z",
    "index": 3,
    "undoPatch": [
     {
@@ -467,7 +471,7 @@
     "diamonds-6",
     "clubs-2"
    ],
-   "createdAt": "2026-12-21T04:47:02.292Z",
+   "createdAt": "2026-12-21T07:31:16.843Z",
    "metadata": {
     "count": 8,
     "drawn": [
@@ -575,7 +579,7 @@
    "playerId": "p1",
    "source": "user",
    "type": "Stand",
-   "createdAt": "2026-12-21T04:47:02.293Z",
+   "createdAt": "2026-12-21T07:31:16.843Z",
    "index": 5,
    "undoPatch": [
     {

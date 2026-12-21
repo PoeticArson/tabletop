@@ -2,7 +2,7 @@
     import { definitionOf, MachineState, partnerSuit, suitOf } from '@tabletop/vira'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { betarText, tricksText } from '$lib/utils/contractText.js'
-    import { suitName } from '$lib/utils/cardFaces.js'
+    import { shortCard, suitName } from '$lib/utils/cardFaces.js'
     import Card from './Card.svelte'
     import CardBack from './CardBack.svelte'
     import SuitIcon from './SuitIcon.svelte'
@@ -55,6 +55,17 @@
                 <div class="empty"></div>
             {/each}
         </div>
+        {#if state.turned.length > 0}
+            <div
+                class="turned"
+                title="Turned up for trumps: {state.turned.map(shortCard).join(' ')}"
+                aria-label="Turned up for trumps"
+            >
+                {#each state.turned as cardId (cardId)}
+                    <div class="card turned-card"><Card {cardId} /></div>
+                {/each}
+            </div>
+        {/if}
         <div class="legend">
             <span class="label">Stock</span>
             <span class="count">{state.stockCount}</span>
@@ -133,6 +144,21 @@
     .count {
         font-size: 1.05rem;
         font-weight: 700;
+    }
+
+    /* The cards turned up for trumps lie face up across the top of the stock until drawn. */
+    .turned {
+        display: flex;
+        margin-left: -18px;
+    }
+
+    .turned-card {
+        --card-w: 44px;
+        filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+    }
+
+    .turned-card + .turned-card {
+        margin-left: -12px;
     }
 
     .pile {

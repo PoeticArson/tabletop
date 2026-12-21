@@ -10,6 +10,7 @@ export type WaitingTable = Pick<
     | 'stockCount'
     | 'discardsDue'
     | 'mayDeclarerExchange'
+    | 'mayTurnAgain'
 >
 
 function cardsText(count: number): string {
@@ -24,6 +25,8 @@ export function waitingText(table: WaitingTable, name: string): string {
             return table.auction.high
                 ? `Waiting for ${name} to bid over ${bidText(table.auction.high.bid)}, or pass`
                 : `Waiting for ${name} to open the bidding`
+        case MachineState.Upgrading:
+            return `Waiting for ${name} to keep ${table.bid ? bidText(table.bid) : 'the contract'} or upgrade it`
         case MachineState.NamingTrump:
             return `Waiting for ${name} to name trumps for ${table.bid ? bidText(table.bid) : 'the contract'}`
         case MachineState.Exchanging:
@@ -33,7 +36,9 @@ export function waitingText(table: WaitingTable, name: string): string {
         case MachineState.Deciding:
             return table.mayDeclarerExchange()
                 ? `Waiting for ${name} to play ${contract}, surrender, or exchange again`
-                : `Waiting for ${name} to play ${contract} or surrender`
+                : table.mayTurnAgain()
+                  ? `Waiting for ${name} to play ${contract}, surrender, or turn again`
+                  : `Waiting for ${name} to play ${contract} or surrender`
         case MachineState.OpponentsExchanging:
             return `Waiting for ${name} to buy from the stock (${cardsText(table.stockCount)} left)`
         case MachineState.Playing:

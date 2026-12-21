@@ -1,6 +1,6 @@
 import { isCallGameAction, type CallGameAction, type GameAction } from '@tabletop/common'
 import { isDealHand, isEndHand, isPlayCard, type HandResult } from '@tabletop/vira'
-import { actionLine, declarersAt, type Names } from './actionDescription.js'
+import { actionLine, handContextsAt, type Names } from './actionDescription.js'
 
 export type HistoryActionEntry = {
     kind: 'action'
@@ -30,7 +30,7 @@ export function historyEntries(
     names: Names,
     consultable?: ReadonlySet<string>
 ): HistoryEntry[] {
-    const declarers = declarersAt(actions)
+    const hands = handContextsAt(actions)
     let leadNext = true
     const leadsTrick = (action: GameAction): boolean => {
         if (isDealHand(action)) {
@@ -48,7 +48,7 @@ export function historyEntries(
             if (isCallGameAction(action)) {
                 return [{ kind: 'call', key: action.id, action }]
             }
-            const line = actionLine(action, names, declarers[index], consultable)
+            const line = actionLine(action, names, hands[index], consultable)
             if (line === undefined) {
                 return []
             }

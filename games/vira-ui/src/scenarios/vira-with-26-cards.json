@@ -28,7 +28,8 @@
    }
   ],
   "config": {
-   "deals": "9"
+   "deals": "9",
+   "tringel": true
   },
   "hotseat": false,
   "winningPlayerIds": [],
@@ -36,10 +37,10 @@
   "activePlayerIds": [
    "p1"
   ],
-  "createdAt": "2026-12-21T04:47:02.296Z",
+  "createdAt": "2026-12-21T07:31:16.846Z",
   "storage": "remote",
   "category": "standard",
-  "startedAt": "2026-12-21T04:47:02.297Z",
+  "startedAt": "2026-12-21T07:31:16.846Z",
   "protectedInformation": true,
   "progress": {
    "fraction": 0,
@@ -48,7 +49,7 @@
  },
  "state": {
   "systemVersion": 3,
-  "id": "TSLDNMJ9FvpoAKex3rJkR",
+  "id": "HBj0WcaZpmI4gt0YkTJAY",
   "gameId": "scenario-vira-with-26-cards",
   "seed": 3367980177,
   "prng": {
@@ -199,6 +200,7 @@
    ]
   },
   "totalDeals": 9,
+  "tringel": true,
   "dealerId": "p0",
   "preferenceCard": "hearts-2",
   "stock": [],
@@ -218,7 +220,9 @@
     }
    }
   },
+  "turned": [],
   "declarerExchanges": 0,
+  "omkopPinnar": 0,
   "exchangedIds": [],
   "surrendered": false,
   "tricks": [],
@@ -240,7 +244,7 @@
     "contract": "vira",
     "colour": "plain"
    },
-   "createdAt": "2026-12-21T04:47:02.299Z",
+   "createdAt": "2026-12-21T07:31:16.848Z",
    "index": 0,
    "undoPatch": [
     {
@@ -287,7 +291,7 @@
    "playerId": "p2",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T04:47:02.299Z",
+   "createdAt": "2026-12-21T07:31:16.848Z",
    "index": 1,
    "undoPatch": [
     {
@@ -335,7 +339,7 @@
    "playerId": "p0",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T04:47:02.299Z",
+   "createdAt": "2026-12-21T07:31:16.849Z",
    "index": 2,
    "undoPatch": [
     {
@@ -392,7 +396,7 @@
    "source": "system",
    "type": "TakeStock",
    "revealsInfo": true,
-   "createdAt": "2026-12-21T04:47:02.299Z",
+   "createdAt": "2026-12-21T07:31:16.849Z",
    "index": 3,
    "undoPatch": [
     {

@@ -364,3 +364,87 @@ function sevenSpelInColour(slug, name) {
     check(session.hydrated().isLastDeal(), 'The last deal')
     write(slug, session)
 }
+
+// 10. Anna won the auction with solo 7: she keeps it or upgrades it to a higher solo.
+{
+    const slug = 'upgrading-a-solo'
+    const strong = [
+        ...cards(Suit.Hearts, 'A', 'K', 'Q', 'J', '10'),
+        ...cards(Suit.Spades, 'A', 'K', 'Q'),
+        ...cards(Suit.Clubs, 'A', 'K')
+    ]
+    const { session, forehand } = handStart(
+        slug,
+        'Upgrading a solo',
+        deal({ forehand: strong }, 10)
+    )
+    session.act(forehand, ActionType.Bid, plain(Contract.Solo7))
+    passBoth(session)
+    check(session.state.machineState === MachineState.Upgrading, 'Upgrading')
+    write(slug, session)
+}
+
+// 11. Vingel 6: the king of spades and nine of hearts are turned; Anna names trumps from them.
+{
+    const slug = 'vingel'
+    const { session, forehand } = handStart(
+        slug,
+        'Vingel, two suits turned',
+        deal(
+            {
+                forehand: [...cards(Suit.Hearts, 'A', 'Q', '10'), ...cards(Suit.Spades, 'A', 'Q')],
+                stock: [...cards(Suit.Spades, 'K'), ...cards(Suit.Hearts, '9')]
+            },
+            11
+        )
+    )
+    session.act(forehand, ActionType.Bid, { bid: { contract: Contract.Vingel6 } })
+    passBoth(session)
+    check(session.state.machineState === MachineState.NamingTrump, 'Naming trumps')
+    check(session.state.turned.length === 2, 'Two cards turned')
+    write(slug, session)
+}
+
+// 12. Turné 7: the five of clubs turned clubs trumps; Anna has exchanged three and may turn again.
+{
+    const slug = 'turning-again'
+    const hearts = cards(Suit.Hearts, 'A', 'K', 'Q', 'J', '10', '9')
+    const { session, forehand } = handStart(
+        slug,
+        'Turning again',
+        deal(
+            {
+                forehand: [...hearts, ...cards(Suit.Spades, '2', '3', '4')],
+                stock: cards(Suit.Clubs, '5')
+            },
+            12
+        )
+    )
+    session.act(forehand, ActionType.Bid, { bid: { contract: Contract.Turne7 } })
+    passBoth(session)
+    check(session.state.trump === Suit.Clubs, 'Clubs turned')
+    session.act(forehand, ActionType.Exchange, { cardIds: cards(Suit.Spades, '2', '3', '4') })
+    check(session.validActions(forehand).includes(ActionType.TurnAgain), 'May turn again')
+    write(slug, session)
+}
+
+// 13. Köpmisär 3, kept: Anna has bought three and may play, surrender or buy three again; playing,
+// she discards one more before the opponents buy.
+{
+    const slug = 'kopmisar'
+    const low = [
+        ...cards(Suit.Hearts, '2', '3', '5'),
+        ...cards(Suit.Spades, '2', '4', '6'),
+        ...cards(Suit.Diamonds, '3', '4', 'K'),
+        ...cards(Suit.Clubs, '2', '3', 'A', 'Q')
+    ]
+    const { session, forehand } = handStart(slug, 'Köpmisär', deal({ forehand: low }, 13))
+    session.act(forehand, ActionType.Bid, { bid: { contract: Contract.KopMisar3 } })
+    passBoth(session)
+    session.act(forehand, ActionType.Upgrade, { bid: { contract: Contract.KopMisar3 } })
+    session.act(forehand, ActionType.Exchange, {
+        cardIds: [...cards(Suit.Diamonds, 'K'), ...cards(Suit.Clubs, 'A', 'Q')]
+    })
+    check(session.state.machineState === MachineState.Deciding, 'Deciding')
+    write(slug, session)
+}

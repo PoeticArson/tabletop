@@ -1,25 +1,34 @@
 <script lang="ts">
-    import { BidColour, partnerSuit, sameBid, suitOf, type ContractBid } from '@tabletop/vira'
+    import {
+        BidColour,
+        MachineState,
+        partnerSuit,
+        sameBid,
+        suitOf,
+        type ContractBid
+    } from '@tabletop/vira'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
-    import { bidTable, cellTitle, ColourColumns } from '$lib/utils/bidTable.js'
+    import { BidGroupKind, bidTable, cellTitle, ColourColumns } from '$lib/utils/bidTable.js'
     import { colourName } from '$lib/utils/contractText.js'
     import SuitIcon from './SuitIcon.svelte'
 
     // The printed bid table the auction is played on: a pawn in the bidder's colour marks the high
-    // bid, and on their turn a player clicks the bid they make.
+    // bid, and on their turn a player clicks the bid they make. After the auction the declarer of a
+    // solo or köpmisär upgrades it, or keeps it, on the same table.
     const gameSession = getGameSession()
-    const groups = bidTable()
     const state = $derived(gameSession.gameState)
+    const groups = $derived(bidTable({ tringel: state.tringel }))
+    const upgrading = $derived(state.machineState === MachineState.Upgrading)
     // The pawn animator shows a new high bid before the state swap.
     const high = $derived(gameSession.shownHigh)
     const preference = $derived(suitOf(state.preferenceCard))
-    const bidding = $derived(gameSession.biddableBids.length > 0)
+    const bidding = $derived(gameSession.tableBids.length > 0)
     const pawnFill = $derived(
         high ? gameSession.colors.getPlayerBgColorValue(high.playerId) : 'transparent'
     )
 
     function isBiddable(bid: ContractBid): boolean {
-        return gameSession.biddableBids.some((offered) => sameBid(offered, bid))
+        return gameSession.tableBids.some((offered) => sameBid(offered, bid))
     }
 
     function isPicked(bid: ContractBid): boolean {
@@ -38,7 +47,15 @@
             <thead>
                 <tr>
                     <th scope="col" colspan="2"></th>
-                    {#if group.rows[0]?.cells.length === 1}
+                    {#if group.kind === BidGroupKind.Turned}
+                        <th scope="col" class="column" title="Common trumps turned">Other</th>
+                        <th scope="col" class="column" title="Second Preference trumps turned">
+                            <span class="signs"><SuitIcon suit={partnerSuit(preference)} /></span>
+                        </th>
+                        <th scope="col" class="column" title="Preference trumps turned">
+                            <span class="signs"><SuitIcon suit={preference} /></span>
+                        </th>
+                    {:else if group.rows[0]?.cells.length === 1}
                         <th scope="col" class="column">Pinnar</th>
                     {:else}
                         {#each ColourColumns as { colour } (colour)}
@@ -66,25 +83,37 @@
                         <th scope="row" class="name">{row.name}</th>
                         {#each row.cells as cell (cell.bid.colour ?? 'misar')}
                             {@const biddable = isBiddable(cell.bid)}
-                            <td class="cell" class:high={isHigh(cell.bid)}>
+                            {@const pinnar = cell.turnedPinnar ?? [cell.pinnar]}
+                            <td
+                                class="cell"
+                                class:turned={cell.turnedPinnar !== undefined}
+                                colspan={pinnar.length}
+                                class:high={isHigh(cell.bid)}
+                            >
                                 {#if biddable}
                                     <button
                                         type="button"
                                         class="bid"
                                         class:picked={isPicked(cell.bid)}
                                         class:hold={isHigh(cell.bid)}
-                                        title="{isHigh(cell.bid) ? 'Hold. ' : ''}{cellTitle(
-                                            row,
-                                            cell
-                                        )}"
+                                        title="{isHigh(cell.bid)
+                                            ? upgrading
+                                                ? 'Keep. '
+                                                : 'Hold. '
+                                            : ''}{cellTitle(row, cell)}"
                                         onclick={() => gameSession.pickOrBid(cell.bid)}
-                                        >{cell.pinnar}</button
+                                        >{#each pinnar as value, index (index)}<span class="amount"
+                                                >{value}</span
+                                            >{/each}</button
                                     >
                                 {:else}
                                     <span
                                         class="value"
                                         class:closed={bidding}
-                                        title={cellTitle(row, cell)}>{cell.pinnar}</span
+                                        title={cellTitle(row, cell)}
+                                        >{#each pinnar as value, index (index)}<span class="amount"
+                                                >{value}</span
+                                            >{/each}</span
                                     >
                                 {/if}
                                 {#if isHigh(cell.bid)}
@@ -215,6 +244,19 @@
 
     .value.closed {
         opacity: 0.35;
+    }
+
+    /* A turned contract is one bid across the three columns, its pinnar under each. */
+    .turned .value,
+    .turned .bid {
+        display: inline-flex;
+        justify-content: space-around;
+        width: 114px;
+    }
+
+    .amount {
+        display: inline-block;
+        min-width: 1ch;
     }
 
     .bid {

@@ -11,20 +11,38 @@
     const chosen = $derived(gameSession.chosenCards.length)
     const ready = $derived(chosen >= choice.min && chosen <= choice.max)
     const cardsWord = (count: number) => (count === 1 ? '1 card' : `${count} cards`)
+    const state = $derived(gameSession.gameState)
+    // Vira keeps 13 from the stock and the hand; a misär is played with 12 or 11.
+    const keeps = $derived(
+        choice.kind === 'discard'
+            ? state.player(gameSession.myPlayerId()).handCount - choice.max
+            : 13
+    )
+    // How many to exchange: any number, at least some, or exactly the bid's number.
+    const howMany = $derived(
+        choice.min === choice.max
+            ? cardsWord(choice.max)
+            : choice.min > 0
+              ? `at least ${cardsWord(choice.min)}, up to ${choice.max},`
+              : `up to ${cardsWord(choice.max)}`
+    )
 </script>
 
 <div class="panel">
     <p>
         {#if choice.kind === 'discard'}
-            Choose {cardsWord(choice.max)} to discard{choice.max > 1
+            Choose {cardsWord(choice.max)} to discard{keeps === 13
                 ? ', keeping 13 from the stock and your hand'
-                : ', and play the misär with 12'}: {chosen} chosen.
+                : `, and play the misär with ${keeps}`}: {chosen} chosen.
         {:else if choice.kind === 'omkop'}
-            Or exchange again (omköp): choose at least one card to discard and draw as many. You
-            first pay {pinnarText(gameSession.omkopCost ?? 0)} to each opponent.
+            Or exchange again (omköp): click {choice.min === choice.max
+                ? cardsWord(choice.min)
+                : 'at least one card'} in your hand to discard, and draw as many. {(gameSession.omkopCost ??
+                0) > 0
+                ? `You first pay ${pinnarText(gameSession.omkopCost ?? 0)} to each opponent.`
+                : 'There are no pinnar to pay.'}
         {:else}
-            Choose up to {cardsWord(choice.max)} to discard, and draw as many from the stock{chosen >
-            0
+            Choose {howMany} to discard, and draw as many from the stock{chosen > 0
                 ? `: ${chosen} chosen`
                 : ''}. New cards can’t be taken back.
         {/if}
@@ -43,7 +61,11 @@
                 class="choice"
                 disabled={!ready}
                 onclick={() => gameSession.exchangeChosen()}
-                >Exchange again{chosen > 0 ? `: ${cardsWord(chosen)}` : ''}</button
+                >{ready
+                    ? `Exchange again: ${cardsWord(chosen)}`
+                    : choice.min === choice.max
+                      ? `Exchange again: ${chosen} of ${choice.max} chosen`
+                      : 'Exchange again: choose cards'}</button
             >
         {:else}
             <button
@@ -51,7 +73,9 @@
                 class="choice strong"
                 disabled={!ready}
                 onclick={() => gameSession.exchangeChosen()}
-                >{chosen === 0 ? 'Keep my hand' : `Exchange ${cardsWord(chosen)}`}</button
+                >{chosen === 0 && choice.min === 0
+                    ? 'Keep my hand'
+                    : `Exchange ${cardsWord(chosen)}`}</button
             >
         {/if}
     </div>

@@ -19,6 +19,8 @@ import {
     sameBid,
     Stand,
     Surrender,
+    TurnAgain,
+    Upgrade,
     ViraPreferenceDefinition,
     type Auction,
     type ContractBid,
@@ -167,9 +169,20 @@ export class ViraGameSession extends GameSession<ViraProjectedState, HydratedVir
             : []
     )
 
+    // Straight after the auction the declarer of a solo or köpmisär keeps it or upgrades it on the
+    // same table: the bid won is among these.
+    readonly upgradeBids: ContractBid[] = $derived(
+        this.canTake(ActionType.Upgrade) ? this.gameState.upgrades() : []
+    )
+
+    // The cells the player may click on the bid table.
+    readonly tableBids: ContractBid[] = $derived(
+        this.upgradeBids.length > 0 ? this.upgradeBids : this.biddableBids
+    )
+
     readonly pickedBid: ContractBid | undefined = $derived.by(() => {
         const picked = pickedBidOf(this.bidSelection)
-        return picked !== undefined && this.biddableBids.some((bid) => sameBid(bid, picked))
+        return picked !== undefined && this.tableBids.some((bid) => sameBid(bid, picked))
             ? picked
             : undefined
     })
@@ -207,7 +220,9 @@ export class ViraGameSession extends GameSession<ViraProjectedState, HydratedVir
     )
 
     readonly omkopCost: number | undefined = $derived(
-        this.cardChoice?.kind === 'omkop' ? this.gameState.omkopPinnar() : undefined
+        this.cardChoice?.kind === 'omkop' || this.canTake(ActionType.TurnAgain)
+            ? this.gameState.omkopRate()
+            : undefined
     )
 
     // The trick on the table. Each animated transition sets it to the trick it shows (a won trick
@@ -361,13 +376,14 @@ export class ViraGameSession extends GameSession<ViraProjectedState, HydratedVir
     }
 
     // The first click on the bid table picks a bid and a second on it bids, unless one click bids.
+    // The same goes for the upgrade.
     async pickOrBid(bid: ContractBid) {
-        if (!this.biddableBids.some((offered) => sameBid(offered, bid))) {
+        if (!this.tableBids.some((offered) => sameBid(offered, bid))) {
             return
         }
         const picked = this.pickedBid
         if (this.bidsOnClick || (picked !== undefined && sameBid(picked, bid))) {
-            await this.bid(bid)
+            await (this.upgradeBids.length > 0 ? this.upgrade(bid) : this.bid(bid))
             return
         }
         this.bidSelection = pickBid(bid)
@@ -375,6 +391,14 @@ export class ViraGameSession extends GameSession<ViraProjectedState, HydratedVir
 
     async bid(bid: ContractBid) {
         await this.applyAction(this.createPlayerAction(Bid, { bid }))
+    }
+
+    async upgrade(bid: ContractBid) {
+        await this.applyAction(this.createPlayerAction(Upgrade, { bid }))
+    }
+
+    async turnAgain() {
+        await this.applyAction(this.createPlayerAction(TurnAgain, {}))
     }
 
     async pass() {

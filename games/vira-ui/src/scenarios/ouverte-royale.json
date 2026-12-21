@@ -28,7 +28,8 @@
    }
   ],
   "config": {
-   "deals": "9"
+   "deals": "9",
+   "tringel": true
   },
   "hotseat": false,
   "winningPlayerIds": [],
@@ -36,10 +37,10 @@
   "activePlayerIds": [
    "p1"
   ],
-  "createdAt": "2026-12-21T04:47:02.304Z",
+  "createdAt": "2026-12-21T07:31:16.852Z",
   "storage": "remote",
   "category": "standard",
-  "startedAt": "2026-12-21T04:47:02.304Z",
+  "startedAt": "2026-12-21T07:31:16.852Z",
   "protectedInformation": true,
   "progress": {
    "fraction": 0,
@@ -48,7 +49,7 @@
  },
  "state": {
   "systemVersion": 3,
-  "id": "9tFQ3QQnypjgxgq6R7Pto",
+  "id": "NCsTfn84pSQYHq6b0NZf9",
   "gameId": "scenario-ouverte-royale",
   "seed": 3367980177,
   "prng": {
@@ -186,6 +187,7 @@
    ]
   },
   "totalDeals": 9,
+  "tringel": true,
   "dealerId": "p0",
   "preferenceCard": "hearts-2",
   "stock": [
@@ -218,7 +220,9 @@
     }
    }
   },
+  "turned": [],
   "declarerExchanges": 0,
+  "omkopPinnar": 0,
   "exchangedIds": [],
   "surrendered": false,
   "tricks": [],
@@ -239,7 +243,7 @@
    "bid": {
     "contract": "soloGrandeMisarOuverteRoyale"
    },
-   "createdAt": "2026-12-21T04:47:02.305Z",
+   "createdAt": "2026-12-21T07:31:16.853Z",
    "index": 0,
    "undoPatch": [
     {
@@ -286,7 +290,7 @@
    "playerId": "p2",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T04:47:02.306Z",
+   "createdAt": "2026-12-21T07:31:16.854Z",
    "index": 1,
    "undoPatch": [
     {
@@ -334,7 +338,7 @@
    "playerId": "p0",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T04:47:02.306Z",
+   "createdAt": "2026-12-21T07:31:16.854Z",
    "index": 2,
    "undoPatch": [
     {
@@ -391,7 +395,7 @@
    "source": "system",
    "type": "ShowHand",
    "revealsInfo": true,
-   "createdAt": "2026-12-21T04:47:02.306Z",
+   "createdAt": "2026-12-21T07:31:16.854Z",
    "metadata": {
     "cardIds": [
      "hearts-2",

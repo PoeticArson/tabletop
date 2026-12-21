@@ -41,7 +41,8 @@ test('deals thirteen cards each, and Forehand opens the bidding on the bid table
     await createGame(page)
     await expect(page.locator('.hand .slot')).toHaveCount(13)
     await expect(page.locator('.header')).toContainText('Bidding')
-    await expect(page.locator('.bid-table button.bid')).toHaveCount(45)
+    // Every bid on the table, tringel 9 included.
+    await expect(page.locator('.bid-table button.bid')).toHaveCount(58)
     await expect(area(page).locator('button', { hasText: /^Pass$/ })).toHaveCount(0)
 })
 
@@ -180,4 +181,73 @@ test('an exchange flies the discards beside the hand and settles a full hand', a
         (elements) => elements.filter((element) => getComputedStyle(element).opacity !== '1').length
     )
     expect(hidden).toBe(0)
+})
+
+test('lets the declarer of a solo upgrade it on the bid table', async ({ page }) => {
+    await openScenario(page, 'Upgrading a solo')
+    await expect(area(page)).toContainText('You won the auction with Solo 7')
+    const eight = page.locator('.bid-table tr', { hasText: 'Solo 8' }).first()
+    await eight.locator('button.bid').nth(2).click()
+    await area(page).locator('button', { hasText: 'Upgrade to Solo 8 in Preference' }).click()
+    // In Preference the game names hearts, and the bid table gives way.
+    await expect(area(page)).toContainText('Play Solo 8 in Preference, hearts trumps')
+    await expect(page.locator('.bid-table')).toHaveCount(0)
+})
+
+test('names trumps among the turned cards, and draws them first', async ({ page }) => {
+    await openScenario(page, 'Vingel')
+    await expect(area(page)).toContainText('Name trumps from the cards turned up for Vingel 6')
+    await expect(area(page).locator('button.suit')).toHaveText([/Hearts/, /Spades/])
+    await area(page).locator('button', { hasText: 'Spades' }).click()
+    const slots = page.locator('.hand .slot')
+    await slots.nth(12).click({ position: { x: 6, y: 30 } })
+    const exchange = area(page).locator('button', { hasText: /Exchange|Keep/ })
+    await expect(exchange).toBeDisabled()
+    await slots.nth(11).click({ position: { x: 6, y: 30 } })
+    await area(page).locator('button', { hasText: 'Exchange 2 cards' }).click()
+    await expect(area(page)).toContainText('Play Vingel 6, spades trumps')
+    await expect(page.locator('[aria-label="Turned up for trumps"]')).toHaveCount(0)
+    await expect(page.locator('.hand [data-card="spades-K"]')).toHaveCount(1)
+    await expect(page.locator('.hand [data-card="hearts-9"]')).toHaveCount(1)
+})
+
+test('turns again for new trumps after the first exchange', async ({ page }) => {
+    await openScenario(page, 'Turning again')
+    await expect(area(page)).toContainText('Or turn again, with no pinnar to pay')
+    await area(page).locator('button', { hasText: 'Turn again' }).click()
+    await expect(page.locator('[aria-label="Turned up for trumps"]')).toHaveCount(1)
+    await expect(area(page)).toContainText('Choose at least 1 card')
+})
+
+test('makes a köpmisär declarer discard one more before the opponents buy', async ({ page }) => {
+    await openScenario(page, 'Kopmisar')
+    await expect(area(page)).toContainText('click 3 cards in your hand to discard')
+    await area(page).locator('button', { hasText: 'Play' }).click()
+    await expect(area(page)).toContainText('Choose 1 card to discard, and play the misär with 12')
+    await page
+        .locator('.hand .slot')
+        .nth(12)
+        .click({ position: { x: 6, y: 30 } })
+    await area(page).locator('button', { hasText: 'Discard 1 card' }).click()
+    // The harness moves to Björn, who buys from what is left.
+    await expect(area(page)).toContainText('Choose up to 10 cards to discard')
+})
+
+test('lets a köpmisär declarer buy exactly the same number again', async ({ page }) => {
+    await openScenario(page, 'Kopmisar')
+    const again = area(page).locator('button', { hasText: 'Exchange again' })
+    await expect(again).toHaveText('Exchange again: 0 of 3 chosen')
+    await expect(again).toBeDisabled()
+    const slots = page.locator('.hand .slot')
+    for (const index of [0, 1, 2]) {
+        await slots.nth(index).click({ position: { x: 6, y: 30 } })
+    }
+    await expect(again).toHaveText('Exchange again: 3 cards')
+    // A fourth card cannot be chosen.
+    await slots.nth(3).click({ position: { x: 6, y: 30 } })
+    await expect(again).toHaveText('Exchange again: 3 cards')
+    await again.click()
+    await expect(area(page)).toContainText('Play Köpmisär 3, or surrender?')
+    await expect(area(page).locator('button', { hasText: 'Exchange again' })).toHaveCount(0)
+    await expect(page.locator('.stock .count')).toHaveText('7')
 })

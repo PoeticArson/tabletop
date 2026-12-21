@@ -29,10 +29,11 @@
     // The trick grows into the room between the table's centre and my hand, up to 1.5 times.
     const trickScale = $derived(Math.min(Math.max((portraitHeight - 640) / 280, 1), 1.5))
 
-    // The bid table lies in the middle of the table for the auction; the last hand's trick still
-    // showing keeps the trick area there until it has gone.
+    // The bid table lies in the middle of the table for the auction, and for the upgrade after it;
+    // the last hand's trick still showing keeps the trick area there until it has gone.
     const showsBidTable = $derived(
-        gameSession.machineState === MachineState.Bidding &&
+        (gameSession.machineState === MachineState.Bidding ||
+            gameSession.machineState === MachineState.Upgrading) &&
             cardsOnTable(gameSession.shownTrick).length === 0
     )
 

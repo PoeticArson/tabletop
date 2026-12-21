@@ -9,6 +9,7 @@ function table(overrides: Partial<WaitingTable>): WaitingTable {
         stockCount: 13,
         discardsDue: () => 0,
         mayDeclarerExchange: () => false,
+        mayTurnAgain: () => false,
         ...overrides
     }
 }
@@ -50,5 +51,24 @@ describe('the waiting view', () => {
                 'Bo'
             )
         ).toBe('Waiting for Bo to buy from the stock (7 cards left)')
+    })
+
+    it('names the upgrade, and turning again', () => {
+        const solo = { contract: Contract.Solo7, colour: BidColour.Plain }
+        expect(waitingText(table({ machineState: MachineState.Upgrading, bid: solo }), 'Bo')).toBe(
+            'Waiting for Bo to keep Solo 7 or upgrade it'
+        )
+        const turne = { contract: Contract.Turne6 }
+        expect(
+            waitingText(
+                table({
+                    machineState: MachineState.Deciding,
+                    bid: turne,
+                    trump: Suit.Clubs,
+                    mayTurnAgain: () => true
+                }),
+                'Bo'
+            )
+        ).toBe('Waiting for Bo to play Turné 6, clubs trumps, surrender, or turn again')
     })
 })

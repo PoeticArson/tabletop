@@ -10,6 +10,7 @@
     import CardsPanel from './CardsPanel.svelte'
     import DecidePanel from './DecidePanel.svelte'
     import TrumpPanel from './TrumpPanel.svelte'
+    import UpgradePanel from './UpgradePanel.svelte'
 
     const gameSession = getGameSession()
     const state = $derived(gameSession.gameState)
@@ -54,6 +55,8 @@
         </p>
     {:else if gameSession.canTake(ActionType.Bid) || gameSession.canTake(ActionType.Pass)}
         <BidPanel />
+    {:else if gameSession.canTake(ActionType.Upgrade)}
+        <UpgradePanel />
     {:else if gameSession.canTake(ActionType.NameTrump)}
         <TrumpPanel />
     {:else if state.machineState === MachineState.Deciding && gameSession.canTake(ActionType.Stand)}

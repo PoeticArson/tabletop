@@ -23,7 +23,11 @@
 </script>
 
 <div class="panel">
-    <p>Name trumps for {bid ? bidText(bid) : 'your contract'}:</p>
+    <p>
+        Name trumps{state.turned.length > 0 ? ' from the cards turned up' : ''} for {bid
+            ? bidText(bid)
+            : 'your contract'}:
+    </p>
     <div class="buttons">
         {#each gameSession.trumpChoices as suit (suit)}
             <button type="button" class="choice suit" onclick={() => gameSession.nameTrump(suit)}>

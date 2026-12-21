@@ -32,3 +32,15 @@ The players are Anna, Björn and Cecilia. In every scenario but **Last deal**, A
     - Play it: Cecilia's begär ends in codille, and the game ends.
     - The pool, 4 betar (32 pinnar), is shared 12 / 10 / 10: Anna, on the lowest balance, takes both odd pinnar, which don't lift her out of last place. Björn wins with 11.
     - The score sheet shows all six deals.
+- **Upgrading a solo**: Anna won the auction with solo 7; she keeps it or upgrades it on the bid table, which stays up for the decision.
+    - Every higher solo is offered, in any colour (solo 8 plain included); no other contract is.
+    - Keep solo 7: Anna names trumps from all four suits. Upgrade to solo 8 in Preference: the game names hearts for her.
+- **Vingel, two suits turned**: Anna won vingel 6; the K♠ and 9♥ lie face up on the stock, for everyone to see.
+    - Anna may name only spades or hearts.
+    - She must then exchange at least two cards, and draws the K♠ and 9♥ first.
+- **Turning again**: Anna won turné 7; the 5♣ made clubs (Common) trumps, and she has exchanged three. She may play, surrender, or turn again.
+    - Turn again: she pays nothing, clubs being Common in turné 7; the next card of the stock is turned and names the new trumps.
+    - She must exchange at least one card again; afterwards she may only play or surrender, and a loss pays the second-turn rates.
+- **Köpmisär**: Anna won köpmisär 3, kept it, and has bought three. She may play, surrender, or buy three again (omköp, for no pinnar in köpmisär 3).
+    - Buy again: exactly three cards, no more, no fewer.
+    - Play: she first discards one card, to play a closed misär with 12, and then Björn buys from the stock.

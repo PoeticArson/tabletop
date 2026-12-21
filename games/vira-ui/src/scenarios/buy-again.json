@@ -28,7 +28,8 @@
    }
   ],
   "config": {
-   "deals": "9"
+   "deals": "9",
+   "tringel": true
   },
   "hotseat": false,
   "winningPlayerIds": [],
@@ -36,10 +37,10 @@
   "activePlayerIds": [
    "p1"
   ],
-  "createdAt": "2026-12-21T04:47:02.281Z",
+  "createdAt": "2026-12-21T07:31:16.832Z",
   "storage": "remote",
   "category": "standard",
-  "startedAt": "2026-12-21T04:47:02.281Z",
+  "startedAt": "2026-12-21T07:31:16.832Z",
   "protectedInformation": true,
   "progress": {
    "fraction": 0,
@@ -48,7 +49,7 @@
  },
  "state": {
   "systemVersion": 3,
-  "id": "-0aHVKgstWI9r5zq578K1",
+  "id": "-o9HdpLdWQU0K-0rhrXbr",
   "gameId": "scenario-buy-again",
   "seed": 3367980177,
   "prng": {
@@ -202,6 +203,7 @@
    ]
   },
   "totalDeals": 9,
+  "tringel": true,
   "dealerId": "p0",
   "preferenceCard": "hearts-2",
   "stock": [
@@ -232,7 +234,9 @@
     }
    }
   },
+  "turned": [],
   "declarerExchanges": 1,
+  "omkopPinnar": 0,
   "exchangedIds": [],
   "surrendered": false,
   "tricks": [],
@@ -255,7 +259,7 @@
     "contract": "sevenSpel",
     "colour": "colour"
    },
-   "createdAt": "2026-12-21T04:47:02.283Z",
+   "createdAt": "2026-12-21T07:31:16.834Z",
    "index": 0,
    "undoPatch": [
     {
@@ -302,7 +306,7 @@
    "playerId": "p2",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T04:47:02.284Z",
+   "createdAt": "2026-12-21T07:31:16.834Z",
    "index": 1,
    "undoPatch": [
     {
@@ -350,7 +354,7 @@
    "playerId": "p0",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T04:47:02.284Z",
+   "createdAt": "2026-12-21T07:31:16.835Z",
    "index": 2,
    "undoPatch": [
     {
@@ -407,7 +411,7 @@
    "source": "user",
    "type": "NameTrump",
    "suit": "hearts",
-   "createdAt": "2026-12-21T04:47:02.284Z",
+   "createdAt": "2026-12-21T07:31:16.835Z",
    "index": 3,
    "undoPatch": [
     {
@@ -456,7 +460,7 @@
     "clubs-8",
     "clubs-2"
    ],
-   "createdAt": "2026-12-21T04:47:02.285Z",
+   "createdAt": "2026-12-21T07:31:16.836Z",
    "metadata": {
     "count": 3,
     "drawn": [
