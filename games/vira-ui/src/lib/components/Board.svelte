@@ -27,8 +27,9 @@
             ? Math.round(Math.min(Math.max((PortraitWidth * room.height) / room.width, 900), 1400))
             : 960
     )
-    // The trick grows into the room between the table's centre and my hand, up to 1.5 times.
-    const trickScale = $derived(Math.min(Math.max((portraitHeight - 640) / 280, 1), 1.5))
+    // The trick grows into the room between the table's centre and my hand, up to 1.5 times,
+    // keeping 300px below it for my hand.
+    const trickScale = $derived(Math.min(Math.max((portraitHeight - 656) / 280, 1), 1.5))
 
     // The bid table lies in the middle of the table for the auction, and for the upgrade after it;
     // the last hand's trick still showing keeps the trick area there until it has gone.
@@ -188,11 +189,12 @@
         transform-origin: top center;
     }
 
-    /* Above the hand, so a card played from it flies over the rest. */
+    /* Above the hand, so a card played from it flies over the rest. Below the strip, stakes and
+       trick count included (playtest: at 190px the top card of a trick covered them). */
     .center {
         position: absolute;
         z-index: 2;
-        top: 190px;
+        top: 236px;
         left: 50%;
         transform: translateX(-50%);
     }
@@ -200,7 +202,7 @@
     /* Scaled within the transform, after the centring: the separate `scale` property would apply
        after `transform` and scale the centring with it, pulling the trick to the left. */
     .portrait .center {
-        top: 340px;
+        top: 356px;
         transform: translateX(-50%) scale(var(--trick-scale));
         transform-origin: top center;
     }

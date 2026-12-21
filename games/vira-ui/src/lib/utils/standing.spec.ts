@@ -16,9 +16,15 @@ describe('a seat’s standing', () => {
         expect(seatStanding(table, 'c')).toBeUndefined()
     })
 
-    it('after the auction marks only the declarer', () => {
+    it('after the auction marks the declarer and the defenders', () => {
         const table = { machineState: MachineState.Playing, declarerId: 'a', auction }
         expect(seatStanding(table, 'a')).toEqual({ text: 'Declarer', declarer: true })
-        expect(seatStanding(table, 'b')).toBeUndefined()
+        expect(seatStanding(table, 'b')).toEqual({ text: 'Defender', declarer: false })
+        expect(seatStanding(table, 'c')).toEqual({ text: 'Defender', declarer: false })
+    })
+
+    it('marks nobody before there is a declarer', () => {
+        const table = { machineState: MachineState.Dealing, auction }
+        expect(seatStanding(table, 'a')).toBeUndefined()
     })
 })

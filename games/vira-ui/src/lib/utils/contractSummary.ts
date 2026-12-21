@@ -21,10 +21,10 @@ function tricksGoal(tricks: number): string {
     return tricks === 13 ? 'take all 13 tricks' : `take ${tricks} tricks or more`
 }
 
-// "won +1 bet, lost −1 bet, codille −2 betar"; a win after omköp takes "nothing".
+// "won +1 bet, lost −1 bet, codille −2 betar"; a win after omköp takes "0 betar", unsigned.
 export function poolRatesText({ won, lost, codille }: PoolRates): string {
     const signedBetar = (sign: string, count: number) =>
-        count === 0 ? 'nothing' : `${sign}${betarText(count)}`
+        count === 0 ? betarText(0) : `${sign}${betarText(count)}`
     return `won ${signedBetar('+', won)}, lost ${signedBetar('−', lost)}, codille ${signedBetar('−', codille)}`
 }
 

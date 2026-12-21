@@ -10,7 +10,8 @@ export type StandingTable = {
 
 export type SeatStanding = { text: string; declarer: boolean }
 
-// Where a player stands: in the auction, their bid or their pass; then the declarer.
+// Where a player stands: in the auction, their bid or their pass; then the declarer and the two
+// defenders, as Coiffeur and Königrufen mark them.
 export function seatStanding(table: StandingTable, playerId: string): SeatStanding | undefined {
     if (table.machineState === MachineState.Bidding) {
         const { passedIds, high } = table.auction
@@ -21,5 +22,10 @@ export function seatStanding(table: StandingTable, playerId: string): SeatStandi
             ? { text: bidText(high.bid), declarer: false }
             : undefined
     }
-    return table.declarerId === playerId ? { text: 'Declarer', declarer: true } : undefined
+    if (table.declarerId === undefined) {
+        return undefined
+    }
+    return table.declarerId === playerId
+        ? { text: 'Declarer', declarer: true }
+        : { text: 'Defender', declarer: false }
 }

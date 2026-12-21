@@ -68,7 +68,7 @@
 
 ### Player panels and score sheet
 
-- Each panel shows the player's balance in pinnar, signed, with "up 1 bet, 3 pinnar" beside it, their standing this hand ("Passed", the high bid, "Declarer"), cards in hand and tricks taken; its header holds Turn, Dealer and Forehand. Seat plates carry D and F chips.
+- Each panel shows the player's balance in pinnar, signed, with "up 1 bet, 3 pinnar" beside it, their standing this hand ("Passed", the high bid, then "Declarer" or "Defender" once the auction is won, as Coiffeur and Königrufen mark them; the seat shows the same badge), cards in hand and tricks taken; its header holds Turn, Dealer and Forehand. Seat plates carry D and F chips.
 - The score sheet under the panels has a line per hand: number, declarer dot, bid and trump sign, Won / Lost / Codille / Surr. (and "(omköp)"), each player's change in pinnar and the pool after it; a Total line at the foot.
 
 ### End of a hand

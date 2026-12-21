@@ -138,15 +138,28 @@ describe('turné, vingel and tringel', () => {
         expect([change(forehand), change(middle), change(dealer)]).toEqual([-26, 1, 1])
     })
 
-    it('turns again only while one more card than it turns is left in the stock', () => {
-        const { session, forehand } = suitedGame()
-        forehandDeclares(session, { contract: Contract.Turne6 })
-        session.act(forehand, ActionType.Exchange, {
-            cardIds: cards(Suit.Hearts, '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K')
-        })
-        expect(session.state.stockCount).toBe(1)
-        expect(session.validActions(forehand)).toEqual([ActionType.Stand, ActionType.Surrender])
-    })
+    // Turning again needs n + 1 cards in the stock, n being the cards the contract turns.
+    it.each([
+        { contract: Contract.Turne6, turned: 1 },
+        { contract: Contract.Vingel6, turned: 2 },
+        { contract: Contract.Tringel9, turned: 3 }
+    ])(
+        'turns again in $contract only while $turned + 1 cards are left in the stock',
+        ({ contract, turned }) => {
+            const all = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A']
+            const leaving = (left: number) => {
+                const { session, forehand } = suitedGame()
+                forehandDeclares(session, { contract })
+                session.act(forehand, ActionType.Exchange, {
+                    cardIds: cards(Suit.Hearts, ...all.slice(0, 13 - left))
+                })
+                expect(session.state.stockCount).toBe(left)
+                return session.validActions(forehand)
+            }
+            expect(leaving(turned + 1)).toContain(ActionType.TurnAgain)
+            expect(leaving(turned)).toEqual([ActionType.Stand, ActionType.Surrender])
+        }
+    )
 
     it('is not upgraded', () => {
         const { session } = suitedGame()
