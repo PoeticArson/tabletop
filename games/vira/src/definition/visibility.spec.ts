@@ -1,4 +1,4 @@
-import { assert, type Visibility } from '@tabletop/common'
+import { ActionSource, assert, GameEngine, type Visibility } from '@tabletop/common'
 import { describe, expect, it } from 'vitest'
 import { isExchange } from '../actions/exchange.js'
 import { Suit } from '../components/cards.js'
@@ -7,12 +7,14 @@ import { ViraGameStateValidator, type ViraProjectedState } from '../model/gameSt
 import {
     cards,
     forehandDeclares,
+    opponentsKeepTheirCards,
     seats,
     startTestGame,
     suitedDeal,
     type TestSession
 } from '../util/testHelper.js'
 import { ActionType } from './actions.js'
+import { MachineState } from './states.js'
 import { ViraRuntime } from './runtime.js'
 
 function perspectives(state: ViraProjectedState): Visibility.Perspective[] {
@@ -106,5 +108,41 @@ describe('what each Perspective sees', () => {
         const [forehand = ''] = seats(session)
         forehandDeclares(session, { contract: Contract.Solo6, colour: BidColour.Plain })
         expect(project(session, { kind: 'player', playerId: forehand }).stock).toBeUndefined()
+    })
+
+    // The open hand's policy is a named custom one, which can't authorize a move on a player's own
+    // screen; no card play reads another player's hand, so plays still run there before the host
+    // confirms them. Only the card that ends the hand waits, as in every contract, because ending
+    // it shows the unused stock.
+    it('lets each card but the last run from its player’s own view in an ouverte royale', () => {
+        const session = startTestGame()
+        const [forehand = ''] = seats(session)
+        forehandDeclares(session, { contract: Contract.SoloGrandeMisarOuverteRoyale })
+        session.act(forehand, ActionType.Stand)
+        opponentsKeepTheirCards(session)
+        const engine = new GameEngine(ViraRuntime)
+        let plays = 0
+        while (session.state.machineState === MachineState.Playing) {
+            const playerId = session.activePlayerId()
+            const [cardId] = session.hydrated().legalPlays(playerId)
+            const perspective = { kind: 'player', playerId } as const
+            const action = {
+                id: `guarded-${plays}`,
+                gameId: session.game.id,
+                playerId,
+                source: ActionSource.User,
+                type: ActionType.PlayCard,
+                cardId
+            }
+            const view = project(session, perspective)
+            const run = () =>
+                engine.executeAction({ game: session.game, state: view, action, perspective })
+            session.act(playerId, ActionType.PlayCard, { cardId })
+            plays++
+            if (session.state.machineState === MachineState.Playing) {
+                expect(run).not.toThrow()
+            }
+        }
+        expect(plays).toBeGreaterThan(3)
     })
 })
