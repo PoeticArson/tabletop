@@ -179,13 +179,19 @@
     .bid-table {
         display: flex;
         align-items: flex-start;
-        gap: 14px;
-        padding: 12px 14px 14px;
+        gap: 10px;
+        padding: 12px 12px 14px;
         border-radius: 12px;
         border: 2px solid #8a7346;
         background: #f4ead2;
         color: #3d2f18;
         font-family: Georgia, 'Times New Roman', serif;
+    }
+
+    /* In a row, its natural width, not squeezed by its place on the board: squeezed, the bids
+       touched. Stacked, it is narrow enough already. */
+    .bid-table:not(.stacked) {
+        width: max-content;
     }
 
     .stacked {
@@ -229,14 +235,14 @@
     }
 
     .column {
-        width: 40px;
+        width: 38px;
         text-align: center;
     }
 
     /* Turned trumps' three columns share the width "Common" needs, so the thirds of a turned bid
-       (168px, with the 6px the other bids leave) sit under their headings. */
+       (162px, with the 6px the other bids leave) sit under their headings. */
     .turned-column {
-        width: 58px;
+        width: 56px;
     }
 
     .signs {
@@ -252,10 +258,12 @@
         height: 15px;
     }
 
+    /* Its padding keeps the rank off the name however narrow the table. */
     .rank {
-        width: 22px;
+        width: 12px;
+        padding-right: 4px;
         font-size: 0.65rem;
-        text-align: center;
+        text-align: right;
         color: #8a7346;
     }
 
@@ -269,7 +277,7 @@
 
     .cell {
         position: relative;
-        width: 40px;
+        width: 38px;
         text-align: center;
         border-left: 1px solid #e2d4b0;
     }
@@ -299,7 +307,7 @@
     .turned .value,
     .turned .bid {
         grid-template-columns: repeat(3, 1fr);
-        width: 168px;
+        width: 162px;
     }
 
     .amount {
