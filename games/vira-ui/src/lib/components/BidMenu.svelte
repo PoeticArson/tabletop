@@ -148,7 +148,7 @@
         overflow-y: auto;
         border: 1px solid rgb(232 195 90 / 0.45);
         border-radius: 10px;
-        background: rgb(13 30 45 / 0.97);
+        background: rgb(13 30 45);
         color: #f1e7cf;
         box-shadow: 0 6px 0 rgb(0 0 0 / 0.35);
     }

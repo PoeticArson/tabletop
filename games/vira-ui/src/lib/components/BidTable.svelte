@@ -59,11 +59,21 @@
                 <tr>
                     <th scope="col" colspan="2"></th>
                     {#if group.kind === BidGroupKind.Turned}
-                        <th scope="col" class="column" title="Common trumps turned">Common</th>
-                        <th scope="col" class="column" title="Second Preference trumps turned">
+                        <th scope="col" class="column turned-column" title="Common trumps turned"
+                            >Common</th
+                        >
+                        <th
+                            scope="col"
+                            class="column turned-column"
+                            title="Second Preference trumps turned"
+                        >
                             <span class="signs"><SuitIcon suit={partnerSuit(preference)} /></span>
                         </th>
-                        <th scope="col" class="column" title="Preference trumps turned">
+                        <th
+                            scope="col"
+                            class="column turned-column"
+                            title="Preference trumps turned"
+                        >
                             <span class="signs"><SuitIcon suit={preference} /></span>
                         </th>
                     {:else if columnsOf(group) === 1}
@@ -223,6 +233,12 @@
         text-align: center;
     }
 
+    /* Turned trumps' three columns share the width "Common" needs, so the thirds of a turned bid
+       (168px, with the 6px the other bids leave) sit under their headings. */
+    .turned-column {
+        width: 58px;
+    }
+
     .signs {
         display: inline-flex;
         gap: 1px;
@@ -278,12 +294,12 @@
         opacity: 0.35;
     }
 
-    /* A turned contract is one bid across the three columns, its pinnar under each. */
+    /* A turned contract is one bid across the three columns: its pinnar in equal thirds, each
+       under its column's heading. */
     .turned .value,
     .turned .bid {
-        display: inline-flex;
-        justify-content: space-around;
-        width: 114px;
+        grid-template-columns: repeat(3, 1fr);
+        width: 168px;
     }
 
     .amount {

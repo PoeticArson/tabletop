@@ -14,8 +14,9 @@
     import SuitIcon from './SuitIcon.svelte'
 
     // The bid menu where there is room: the printed table in Ray Gallardo's layout, read band by
-    // band from 1 to 40. A bid open to the player is a button that picks it or bids, as To bid
-    // says; the rest fade. The high bid carries a pawn in its bidder's colour.
+    // band from 1 to 40, in the phone list's colours. A bid open to the player is a button that
+    // picks it or bids, as To bid says; the rest are faded numbers. The high bid's pawn, in its
+    // bidder's colour, stands inside its cell, left of its number.
     const gameSession = getGameSession()
     const game = $derived(gameSession.gameState)
     const preference = $derived(suitOf(game.preferenceCard))
@@ -51,7 +52,12 @@
 
 {#snippet cell(row: BidRow, cell: BidCell)}
     {@const pinnar = cell.turnedPinnar ?? [cell.pinnar]}
-    <td class="cell" class:turned={pinnar.length > 1} colspan={pinnar.length}>
+    <td
+        class="cell"
+        class:turned={pinnar.length > 1}
+        class:high={isHigh(cell.bid)}
+        colspan={pinnar.length}
+    >
         {#if isOpen(cell.bid)}
             <button
                 type="button"
@@ -125,12 +131,12 @@
                     {#if kind === BidGroupKind.KopMisar}
                         <th class="column">Pinnar</th>
                     {:else if kind === BidGroupKind.Turned}
-                        <th class="column" title="Common trumps turned">Common</th>
-                        <th class="column" title="Second Preference trumps turned"
+                        <th class="column turned-column" title="Common trumps turned">Common</th>
+                        <th class="column turned-column" title="Second Preference trumps turned"
                             ><span class="signs"><SuitIcon suit={partnerSuit(preference)} /></span
                             ></th
                         >
-                        <th class="column" title="Preference trumps turned"
+                        <th class="column turned-column" title="Preference trumps turned"
                             ><span class="signs"><SuitIcon suit={preference} /></span></th
                         >
                     {:else}
@@ -176,14 +182,13 @@
 </div>
 
 <style>
-    /* The printed card stock of the board's bid table, inside the menu. */
+    /* The phone list's colours on the printed table, opaque so the board's table does not show
+       through. */
     .sheet {
-        padding: 6px 12px 8px;
-        border-radius: 8px;
-        border: 2px solid #8a7346;
-        background: #f4ead2;
-        color: #3d2f18;
-        font-family: Georgia, 'Times New Roman', serif;
+        padding: 2px 2px 6px;
+        background: rgb(13 30 45);
+        color: #f1e7cf;
+        font-family: inherit;
     }
 
     table {
@@ -192,9 +197,9 @@
 
     th,
     td {
-        height: 22px;
+        height: 24px;
         padding: 0;
-        border-bottom: 1px solid #d8c69d;
+        border-bottom: 1px solid rgb(241 231 207 / 0.08);
     }
 
     .gap,
@@ -203,28 +208,29 @@
     }
 
     .gap {
-        width: 14px;
-        min-width: 14px;
+        width: 16px;
+        min-width: 16px;
     }
 
     .caption {
         height: 20px;
         border-bottom: 0;
-        font-size: 0.75rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
         text-align: left;
         white-space: nowrap;
-        color: #6b5530;
+        color: rgb(241 231 207 / 0.55);
         vertical-align: bottom;
     }
 
     .columns th,
     .sub {
         height: 20px;
-        border-bottom: 1.5px solid #b59f6e;
-        font-size: 0.72rem;
+        border-bottom: 1px solid rgb(232 195 90 / 0.45);
+        color: #e8c35a;
+        font-size: 0.7rem;
         font-weight: 600;
     }
 
@@ -237,7 +243,7 @@
         position: sticky;
         top: 30px;
         z-index: 1;
-        background: #f4ead2;
+        background: rgb(13 30 45);
     }
 
     .columns th {
@@ -247,6 +253,12 @@
     .column {
         width: 40px;
         text-align: center;
+    }
+
+    /* Turned trumps' three columns share the width "Common" needs, so the thirds of a turned bid
+       sit under their headings. */
+    .turned-column {
+        width: 48px;
     }
 
     .signs {
@@ -262,14 +274,16 @@
     }
 
     .rank {
-        width: 20px;
-        font-size: 0.65rem;
-        text-align: center;
-        color: #8a7346;
+        width: 22px;
+        padding-right: 4px;
+        color: rgb(241 231 207 / 0.6);
+        font-size: 0.72rem;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
     }
 
     .name {
-        padding-right: 8px;
+        padding-right: 10px;
         font-size: 0.85rem;
         font-weight: 600;
         text-align: left;
@@ -279,37 +293,37 @@
     .cell {
         position: relative;
         width: 40px;
+        padding: 0 2px;
         text-align: center;
-        border-left: 1px solid #e2d4b0;
     }
 
     .value,
     .bid {
         display: inline-grid;
         place-items: center;
-        width: 34px;
-        height: 19px;
-        border-radius: 5px;
+        box-sizing: border-box;
+        width: 100%;
+        height: 20px;
+        border-radius: 6px;
         line-height: 1;
-        font-size: 0.9rem;
+        font-size: 0.85rem;
         font-variant-numeric: tabular-nums;
     }
 
     .value {
-        opacity: 0.35;
+        color: rgb(241 231 207 / 0.35);
     }
 
     .empty {
         font-size: 0.7rem;
-        color: #b59f6e;
+        color: rgb(241 231 207 / 0.3);
     }
 
-    /* A turned contract is one bid across the three columns, its pinnar under each. */
+    /* A turned contract is one bid across the three columns: its pinnar in equal thirds, each
+       under its column's heading. */
     .turned .value,
     .turned .bid {
-        display: inline-flex;
-        justify-content: space-around;
-        width: 114px;
+        grid-template-columns: repeat(3, 1fr);
     }
 
     .amount {
@@ -318,15 +332,15 @@
     }
 
     .bid {
-        border: 2px solid #c79a2b;
-        background: #fff7df;
-        color: #3d2f18;
-        font-weight: 700;
+        border: 1.5px solid #e8c35a;
+        background: rgb(232 195 90 / 0.12);
+        color: #f1e7cf;
+        font-weight: 600;
         cursor: pointer;
     }
 
     .bid:hover {
-        background: #f7dd8f;
+        background: rgb(232 195 90 / 0.3);
     }
 
     .bid.hold {
@@ -336,15 +350,32 @@
     .bid.picked {
         border-color: #2c6e49;
         background: #bfe3c9;
+        color: #1b3a26;
     }
 
-    /* The high bid's pawn stands at the cell's right edge, clear of its number. */
+    /* The high bid's pawn stands inside its cell, at the left, and its number moves right of it
+       at full strength. */
+    .high .value,
+    .high .bid {
+        padding-left: 12px;
+    }
+
+    .high .value {
+        color: #f1e7cf;
+    }
+
+    .turned.high .value,
+    .turned.high .bid {
+        padding-left: 0;
+    }
+
     .pawn {
         position: absolute;
-        right: -6px;
-        top: -4px;
-        width: 14px;
-        height: 18px;
+        left: 5px;
+        top: 50%;
+        width: 12px;
+        height: 16px;
+        transform: translateY(-55%);
         pointer-events: none;
     }
 </style>
