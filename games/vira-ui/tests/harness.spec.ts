@@ -402,6 +402,20 @@ test('offers a thief pass over a gök to a player short of low guards', async ({
     await expect(area(page).locator('button', { hasText: /^Pass$/ })).toBeVisible()
 })
 
+test('shows the low guards over a gök only to the player who holds them', async ({ page }) => {
+    await openScenario(page, 'Gok thief pass')
+    await expect(area(page)).toContainText('you hold one in 1 suit: 2')
+    // Viewed as a waiting player, Cecilia's guards, cards and count alike, are nowhere to be seen.
+    await page.locator('button', { hasText: 'Options' }).click()
+    await page.getByText('Non-active view').click()
+    await expect(page.getByText(/^Viewing as/)).toBeVisible()
+    await expect(area(page)).toContainText('Waiting for Cecilia to bid over Gök, or pass.')
+    await expect(area(page).locator('.note')).toHaveCount(0)
+    await expect(area(page).locator('.card')).toHaveCount(0)
+    await expect(page.getByText(/you hold (one|none)/)).toHaveCount(0)
+    await expect(area(page).locator('button', { hasText: 'Thief pass' })).toHaveCount(0)
+})
+
 test('makes the thief pay once the gök is won', async ({ page }) => {
     await openScenario(page, 'Gok last card')
     for (const seat of ['Anna', 'Björn', 'Cecilia']) {
