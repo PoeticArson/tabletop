@@ -3,6 +3,8 @@
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { bidText } from '$lib/utils/contractText.js'
     import { MediaQuery } from 'svelte/reactivity'
+    import { shortCard } from '$lib/utils/cardFaces.js'
+    import ActionText from './ActionText.svelte'
     import BidMenu from './BidMenu.svelte'
     import ContractTerms from './ContractTerms.svelte'
 
@@ -22,6 +24,22 @@
     const guards = $derived(gameSession.lowGuardsToPass)
     const thief = $derived(guards !== undefined && guards.held < guards.needed)
     const suitsWord = (count: number) => (count === 1 ? '1 suit' : `${count} suits`)
+    // The low guards held, drawn as the history draws cards: "you hold one in 1 suit: 3♠ 4♠".
+    const guardsLine = $derived.by(() => {
+        if (guards === undefined) {
+            return undefined
+        }
+        const held =
+            guards.held === 0
+                ? 'none'
+                : `one in ${suitsWord(guards.held)}: ${guards.guards
+                      .map((guard) => guard.map(shortCard).join(' '))
+                      .join(', ')}`
+        return {
+            text: `To pass a gök you should hold a low guard in ${suitsWord(guards.needed)}; you hold ${held}.`,
+            cardIds: guards.guards.flat()
+        }
+    })
     const thiefTitle = $derived(
         `A thief pass: if the gök is won, you pay your partner ${ThiefPenaltyPinnar} pinnar, unless they passed it without the low guards too.`
     )
@@ -41,11 +59,8 @@
             {:else}
                 Choose a higher bid{confirm}, or pass.
             {/if}
-            {#if guards}
-                <span class="note"
-                    >To pass a gök you should hold a low guard in {suitsWord(guards.needed)}; you
-                    hold {guards.held === 0 ? 'none' : `one in ${suitsWord(guards.held)}`}.</span
-                >
+            {#if guardsLine}
+                <span class="note"><ActionText line={guardsLine} /></span>
             {/if}
         {:else}
             You open the bidding: choose a bid{confirm}.

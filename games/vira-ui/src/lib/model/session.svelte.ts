@@ -222,11 +222,12 @@ export class ViraGameSession extends GameSession<ViraProjectedState, HydratedVir
     })
 
     // Over a gök: the low guards the player should hold to pass, and those they hold.
-    readonly lowGuardsToPass: { needed: number; held: number } | undefined = $derived(
-        this.canTake(ActionType.Pass)
-            ? this.gameState.lowGuardsToPass(this.myPlayerId())
-            : undefined
-    )
+    readonly lowGuardsToPass: { needed: number; held: number; guards: string[][] } | undefined =
+        $derived(
+            this.canTake(ActionType.Pass)
+                ? this.gameState.lowGuardsToPass(this.myPlayerId())
+                : undefined
+        )
 
     // What the declarer would pay to surrender now, and before exchanging again.
     readonly surrenderCost: Settlement | undefined = $derived(

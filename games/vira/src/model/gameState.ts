@@ -40,7 +40,7 @@ import {
     type ContractDefinition
 } from '../components/contracts.js'
 import { Auction, AuctionRules, newAuction } from './auction.js'
-import { lowGuardSuits } from './lowGuards.js'
+import { lowGuards, lowGuardSuits } from './lowGuards.js'
 import {
     isOutcomeSettled,
     Outcome,
@@ -292,11 +292,15 @@ export class HydratedViraGameState
     }
 
     // Over a gök: the suits with a low guard the player should hold to pass, and those they hold.
-    lowGuardsToPass(playerId: string): { needed: number; held: number } | undefined {
+    lowGuardsToPass(
+        playerId: string
+    ): { needed: number; held: number; guards: string[][] } | undefined {
         const needed = this.auctionRules().lowGuardsNeeded(playerId)
-        return needed === undefined
-            ? undefined
-            : { needed, held: lowGuardSuits(this.player(playerId).knownHand()) }
+        if (needed === undefined) {
+            return undefined
+        }
+        const guards = lowGuards(this.player(playerId).knownHand())
+        return { needed, held: guards.length, guards }
     }
 
     closeAuction() {

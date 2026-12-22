@@ -59,7 +59,7 @@
                 <tr>
                     <th scope="col" colspan="2"></th>
                     {#if group.kind === BidGroupKind.Turned}
-                        <th scope="col" class="column" title="Common trumps turned">Other</th>
+                        <th scope="col" class="column" title="Common trumps turned">Common</th>
                         <th scope="col" class="column" title="Second Preference trumps turned">
                             <span class="signs"><SuitIcon suit={partnerSuit(preference)} /></span>
                         </th>

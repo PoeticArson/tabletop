@@ -125,7 +125,7 @@
                     {#if kind === BidGroupKind.KopMisar}
                         <th class="column">Pinnar</th>
                     {:else if kind === BidGroupKind.Turned}
-                        <th class="column" title="Common trumps turned">Other</th>
+                        <th class="column" title="Common trumps turned">Common</th>
                         <th class="column" title="Second Preference trumps turned"
                             ><span class="signs"><SuitIcon suit={partnerSuit(preference)} /></span
                             ></th

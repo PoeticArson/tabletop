@@ -248,7 +248,11 @@ describe('gök', () => {
         session.act(forehand, ActionType.Bid, { bid: Begar })
         session.act(middle, ActionType.Pass)
         session.act(dealer, ActionType.Bid, { bid: Gok })
-        expect(session.hydrated().lowGuardsToPass(forehand)).toEqual({ needed: 2, held: 1 })
+        expect(session.hydrated().lowGuardsToPass(forehand)).toEqual({
+            needed: 2,
+            held: 1,
+            guards: [['hearts-2']]
+        })
         session.act(forehand, ActionType.Pass)
         playGok(session, dealer, Suit.Clubs)
         expect(lastRecord(session)?.thiefPenalty).toEqual({
@@ -266,7 +270,11 @@ describe('gök', () => {
         expect(session.state.auction.gokPasses).toHaveLength(1)
         session.act(forehand, ActionType.Bid, { bid: Gok })
         expect(session.state.auction.gokPasses).toEqual([])
-        expect(session.hydrated().lowGuardsToPass(middle)).toEqual({ needed: 2, held: 1 })
+        expect(session.hydrated().lowGuardsToPass(middle)).toEqual({
+            needed: 2,
+            held: 1,
+            guards: [['spades-2']]
+        })
         session.act(middle, ActionType.Bid, { bid: { contract: Contract.Turne7 } })
         expect(session.hydrated().lowGuardsToPass(forehand)).toBeUndefined()
     })

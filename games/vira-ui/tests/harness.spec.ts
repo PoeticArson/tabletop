@@ -389,8 +389,11 @@ test('plays a gask as a misär, named as such', async ({ page }) => {
 test('offers a thief pass over a gök to a player short of low guards', async ({ page }) => {
     await openScenario(page, 'Gok thief pass')
     await expect(area(page)).toContainText(
-        'To pass a gök you should hold a low guard in 2 suits; you hold one in 1 suit'
+        'To pass a gök you should hold a low guard in 2 suits; you hold one in 1 suit: 2'
     )
+    // Her guard, the 2 of diamonds, is drawn as the history draws cards.
+    await expect(area(page).locator('.note .card')).toHaveCount(1)
+    await expect(area(page).locator('.note .card')).toHaveClass(/red/)
     const pass = area(page).locator('button', { hasText: 'Thief pass' })
     await expect(pass).toHaveAttribute('title', /you pay your partner 3 pinnar/)
     await pass.click()

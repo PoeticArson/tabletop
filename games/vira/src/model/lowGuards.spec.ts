@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { Suit } from '../components/cards.js'
 import { cards } from '../util/testHelper.js'
-import { lowGuardSuits } from './lowGuards.js'
+import { lowGuards, lowGuardSuits } from './lowGuards.js'
 
 describe('low guards', () => {
     it('counts a 2, and a 4, 6, 8 or 10 with half its pips less one of lower cards', () => {
@@ -28,5 +28,19 @@ describe('low guards', () => {
         expect(
             lowGuardSuits([...cards(Suit.Hearts, '2'), ...cards(Suit.Spades, '6', '4', '3')])
         ).toBe(2)
+    })
+
+    it('shows each suit’s smallest guard: its top card and the lowest cards it needs', () => {
+        expect(lowGuards(cards(Suit.Hearts, 'Q', '10', '8', '7', '6', '3'))).toEqual([
+            cards(Suit.Hearts, '3', '6', '7', '8')
+        ])
+        expect(lowGuards(cards(Suit.Hearts, '2', '4', '3'))).toEqual([cards(Suit.Hearts, '2')])
+        expect(lowGuards(cards(Suit.Hearts, '6', '5', '3', '2'))).toEqual([cards(Suit.Hearts, '2')])
+        expect(lowGuards(cards(Suit.Hearts, '9', '6', '4', '3'))).toEqual([
+            cards(Suit.Hearts, '3', '4')
+        ])
+        expect(lowGuards([...cards(Suit.Spades, '4', '3'), ...cards(Suit.Hearts, 'A')])).toEqual([
+            cards(Suit.Spades, '3', '4')
+        ])
     })
 })
