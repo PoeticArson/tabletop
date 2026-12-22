@@ -3,6 +3,8 @@
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { MachineState } from '@tabletop/vira'
     import { playedText } from '$lib/utils/contractText.js'
+    import ContractsReference from './ContractsReference.svelte'
+    import ContractTerms from './ContractTerms.svelte'
     import SettingsMenu from './SettingsMenu.svelte'
 
     const gameSession = getGameSession()
@@ -31,12 +33,19 @@
     </div>
     <div class="middle">
         <span class="deal">Hand {state.dealNumber()}/{state.totalDeals}</span>
-        {#if contract}<span class="contract">{contract}</span>{/if}
+        {#if contract && state.bid}
+            <span class="contract"
+                ><ContractTerms contract={state.bid.contract}>{contract}</ContractTerms></span
+            >
+        {:else if contract}
+            <span class="contract">{contract}</span>
+        {/if}
     </div>
     <div class="end">
         {#if gameSession.canUndo}
             <button type="button" class="undo" onclick={() => gameSession.undo()}>Undo</button>
         {/if}
+        <ContractsReference />
         <SettingsMenu />
     </div>
 </div>

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { BidColour, BidLadder, Contract } from '@tabletop/vira'
-import { BidGroupKind, bidTable, cellTitle, columnsOf, spanOf } from './bidTable.js'
+import {
+    BidGroupKind,
+    bidList,
+    bidTable,
+    cellTitle,
+    columnsOf,
+    rankedBands,
+    spanOf
+} from './bidTable.js'
 
 describe('the bid table', () => {
     const groups = bidTable({ tringel: true })
@@ -112,5 +120,60 @@ describe('the bid table', () => {
         expect(begar && cell && cellTitle(begar, cell)).toBe(
             'Begär in Preference: 1 pinne from or to each opponent with Preference trumps. Pool: won +1 bet, lost −1 bet, codille −2 betar'
         )
+    })
+})
+
+describe('the bid menu’s list', () => {
+    it('lists the contracts with a bid still open, lowest first, by full name and group', () => {
+        const open = BidLadder.filter(
+            (bid) =>
+                bid.contract === Contract.Vingel6 ||
+                bid.contract === Contract.KopMisar1 ||
+                (bid.contract === Contract.SevenSpel && bid.colour === BidColour.Preference) ||
+                bid.contract === Contract.Gok
+        )
+        const rows = bidList({ tringel: true }, open)
+        expect(rows.map((row) => [row.rank, row.fullName, row.group])).toEqual([
+            [3, '7-spel', 'Buying'],
+            [4, 'Vingel 6', 'Turned trumps'],
+            [6, 'Gök', 'Gask'],
+            [8, 'Köpmisär 1', 'Köpmisär']
+        ])
+        // A row keeps every cell; the menu shows those not open as closed.
+        expect(rows[0]?.cells).toHaveLength(3)
+    })
+})
+
+describe('Ray Gallardo’s layout', () => {
+    // Band by band, the misär first (it lies to the left), then the slots left to right.
+    function readingOrder(tringel: boolean): number[] {
+        return rankedBands(bidTable({ tringel })).flatMap((band) =>
+            [band.misar, ...band.slots].flatMap((row) => (row ? [row.rank] : []))
+        )
+    }
+
+    it('reads from 1 to 40, band by band, in 18 bands', () => {
+        expect(readingOrder(true)).toEqual(Array.from({ length: 40 }, (_, index) => index + 1))
+        expect(rankedBands(bidTable({ tringel: true }))).toHaveLength(18)
+    })
+
+    it('sets the bands as the printed sheet does', () => {
+        const bands = rankedBands(bidTable({ tringel: true }))
+        const ranks = (index: number) =>
+            [bands[index]?.misar, ...(bands[index]?.slots ?? [])].map((row) => row?.rank)
+        expect(ranks(0)).toEqual([undefined, 1, 2, undefined, undefined, undefined])
+        expect(ranks(2)).toEqual([undefined, undefined, undefined, undefined, 6, undefined])
+        expect(ranks(5)).toEqual([undefined, undefined, 12, 13, 14, 15])
+        expect(ranks(10)).toEqual([undefined, undefined, undefined, undefined, 29, undefined])
+        expect(bands[10]?.misarHeading).toBe(true)
+        expect(ranks(11)).toEqual([30, undefined, undefined, undefined, undefined, 31])
+        expect(ranks(16)).toEqual([38, undefined, undefined, undefined, undefined, 39])
+        expect(ranks(17)).toEqual([undefined, undefined, undefined, undefined, undefined, 40])
+    })
+
+    it('still reads in order without tringel 9', () => {
+        const order = readingOrder(false)
+        expect(order).toEqual([...order].sort((a, b) => a - b))
+        expect(order).not.toContain(22)
     })
 })

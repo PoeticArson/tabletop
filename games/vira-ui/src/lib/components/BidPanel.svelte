@@ -2,6 +2,9 @@
     import { ActionType, sameBid, ThiefPenaltyPinnar } from '@tabletop/vira'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { bidText } from '$lib/utils/contractText.js'
+    import { MediaQuery } from 'svelte/reactivity'
+    import BidMenu from './BidMenu.svelte'
+    import ContractTerms from './ContractTerms.svelte'
 
     // The table itself takes the bid; here the player confirms it, or passes.
     const gameSession = getGameSession()
@@ -14,6 +17,7 @@
         high !== undefined && gameSession.biddableBids.some((bid) => sameBid(bid, high.bid))
     )
     const confirm = $derived(gameSession.bidsOnClick ? '' : ' and confirm it')
+    const narrow = new MediaQuery('max-width: 640px')
     // Over a gök: passing without the low guards needed is a thief pass.
     const guards = $derived(gameSession.lowGuardsToPass)
     const thief = $derived(guards !== undefined && guards.held < guards.needed)
@@ -26,13 +30,16 @@
 <div class="panel">
     <p>
         {#if picked}
-            Bid {bidText(picked)}? Click it again on the table, or press Bid.
+            Bid <ContractTerms contract={picked.contract}>{bidText(picked)}</ContractTerms>? {narrow.current
+                ? 'Tap'
+                : 'Click'} it again, or press Bid.
         {:else if high}
-            {gameSession.getPlayerName(high.playerId)} bid {bidText(high.bid)}.
+            {gameSession.getPlayerName(high.playerId)} bid
+            <ContractTerms contract={high.bid.contract}>{bidText(high.bid)}</ContractTerms>.
             {#if mayHold}
-                You may hold it: choose it or a higher bid on the table{confirm}, or pass.
+                You may hold it: choose it or a higher bid{confirm}, or pass.
             {:else}
-                Choose a higher bid on the table{confirm}, or pass.
+                Choose a higher bid{confirm}, or pass.
             {/if}
             {#if guards}
                 <span class="note"
@@ -41,10 +48,13 @@
                 >
             {/if}
         {:else}
-            You open the bidding: choose a bid on the table{confirm}.
+            You open the bidding: choose a bid{confirm}.
         {/if}
     </p>
     <div class="buttons">
+        <!-- Opened again for each player at a shared screen, as the state changes with each bid;
+             not over the last hand's summary, which Forehand reads first. -->
+        {#key state}<BidMenu label="Bids" openAtOnce={!gameSession.showsHandSummary} />{/key}
         {#if picked}
             <button type="button" class="choice strong" onclick={() => gameSession.bid(picked)}
                 >Bid {bidText(picked)}</button

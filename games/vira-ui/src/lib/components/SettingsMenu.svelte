@@ -122,7 +122,7 @@
     </label>
 
     <div class="title">To bid</div>
-    <label title="A click on the bid table bids">
+    <label title="A click on a bid in the bid menu bids">
         <input
             type="radio"
             name="{id}-bid"
@@ -131,7 +131,7 @@
         />
         One click
     </label>
-    <label title="A click picks a bid on the table, and a second click or the Bid button bids">
+    <label title="A click picks a bid in the bid menu, and a second click or the Bid button bids">
         <input
             type="radio"
             name="{id}-bid"

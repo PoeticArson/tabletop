@@ -103,12 +103,42 @@ function upgradeNote(definition: ContractDefinition): string {
     return ` Won, it may be upgraded to a higher ${kind}.`
 }
 
-// What a contract asks and what it pays into or out of the pool, for the bid table's row names.
-export function contractSummary(contract: Contract): string {
+// A contract's terms, line by line, for its popup and the contracts reference: how it is played,
+// whether it may be upgraded, the pinnar each opponent pays or is paid, and the pool.
+export type ContractTerms = { title: string; lines: string[] }
+
+function pinnarLine(definition: ContractDefinition): string {
+    if (definition.kind === 'misar') {
+        return definition.pinnar === 0
+            ? 'No pinnar from or to the opponents: only the pool pays.'
+            : `${pinnarText(definition.pinnar)} from or to each opponent.`
+    }
+    const rates = [SuitCategory.Common, SuitCategory.SecondPreference, SuitCategory.Preference]
+        .map((category) => `${definition.pinnar[category]} with ${categoryName(category)}`)
+        .join(', ')
+    const misar =
+        definition.misar === undefined
+            ? ''
+            : `; as a misär, ${pinnarText(gaskMisarDefinition(definition).pinnar)}`
+    return `Pinnar from or to each opponent, by trumps: ${rates}${misar}.`
+}
+
+export function contractTerms(contract: Contract): ContractTerms {
     const definition = definitionOf(contract)
+    const played = howPlayed(definition)
     const second = definition.secondExchangePool
-    const pool = `Pool: ${poolRatesText(definition.pool)}${second ? `; after a second ${definition.stock === StockUse.Turn ? 'turn' : 'exchange'}, ${poolRatesText(second)}` : ''}.`
-    return `${contractName(contract)}: ${howPlayed(definition)}.${upgradeNote(definition)} ${pool}`
+    return {
+        title: contractName(contract),
+        lines: [
+            `${played.charAt(0).toUpperCase()}${played.slice(1)}.`,
+            upgradeNote(definition).trim(),
+            pinnarLine(definition),
+            `Pool: ${poolRatesText(definition.pool)}.`,
+            second
+                ? `After a second ${definition.stock === StockUse.Turn ? 'turn' : 'exchange'}: ${poolRatesText(second)}.`
+                : ''
+        ].filter((line) => line !== '')
+    }
 }
 
 // What the contract being played stakes, for the table centre.

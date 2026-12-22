@@ -3,6 +3,7 @@ import {
     Contract,
     Contracts,
     offeredBids,
+    sameBid,
     SuitCategory,
     StockUse,
     type BidOptions,
@@ -150,6 +151,75 @@ export function bidTable(options: BidOptions): BidGroup[] {
             (definition) => offered.has(definition.contract) && groupOf(definition) === kind
         ).map(rowOf)
     }))
+}
+
+// Ray Gallardo's layout of the printed table, for the bid menu on wide screens: each group keeps
+// its columns, and a contract starts a new band unless its group lies to the right of the last one
+// placed, so the table reads band by band from 1 to 40. Solo misär is tucked under Buying and
+// Turned trumps, which end before it starts, its heading on the band before its first contract.
+export const RankedSlots = [
+    BidGroupKind.WithStock,
+    BidGroupKind.Turned,
+    BidGroupKind.KopMisar,
+    BidGroupKind.Gask,
+    BidGroupKind.Solo
+] as const
+
+export type RankedBand = {
+    // The contract in each slot of RankedSlots, if any.
+    slots: (BidRow | undefined)[]
+    misar?: BidRow
+    misarHeading?: true
+}
+
+export function rankedBands(groups: readonly BidGroup[]): RankedBand[] {
+    const placed = groups
+        .flatMap((group) =>
+            group.rows.map((row) => ({
+                row,
+                slot: group.kind === BidGroupKind.SoloMisar ? 0 : RankedSlots.indexOf(group.kind),
+                misar: group.kind === BidGroupKind.SoloMisar
+            }))
+        )
+        .sort((a, b) => a.row.rank - b.row.rank)
+    const bands: RankedBand[] = []
+    let last = Infinity
+    for (const { row, slot, misar } of placed) {
+        let band = bands.at(-1)
+        const taken = band !== undefined && (misar ? band.misar : band.slots[slot]) !== undefined
+        if (band === undefined || slot <= last || taken) {
+            band = { slots: RankedSlots.map(() => undefined) }
+            bands.push(band)
+        }
+        if (misar) {
+            band.misar = row
+        } else {
+            band.slots[slot] = row
+        }
+        last = slot
+    }
+    const before = bands[bands.findIndex((band) => band.misar !== undefined) - 1]
+    if (before) {
+        before.misarHeading = true
+    }
+    return bands
+}
+
+// The bid menu's list on phones: every contract with a bid open to the player, lowest first, so it
+// reads like the printed table from 1 to 40, its group named and its full name given.
+export type BidListRow = BidRow & { group: string; fullName: string }
+
+export function bidList(options: BidOptions, open: readonly ContractBid[]): BidListRow[] {
+    return bidTable(options)
+        .flatMap((group) =>
+            group.rows.map((row) => ({
+                ...row,
+                group: group.title,
+                fullName: contractName(row.contract)
+            }))
+        )
+        .filter((row) => row.cells.some((cell) => open.some((bid) => sameBid(bid, cell.bid))))
+        .sort((a, b) => a.rank - b.rank)
 }
 
 // A cell's tooltip: what the bid pays. "8-spel in colour: 1 pinne from or to each opponent with

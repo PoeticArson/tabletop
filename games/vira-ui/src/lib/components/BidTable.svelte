@@ -16,14 +16,14 @@
         columnsOf,
         spanOf
     } from '$lib/utils/bidTable.js'
-    import { contractSummary } from '$lib/utils/contractSummary.js'
     import { colourName } from '$lib/utils/contractText.js'
+    import ContractTerms from './ContractTerms.svelte'
     import SuitIcon from './SuitIcon.svelte'
 
-    // The printed bid table the auction is played on: a pawn in the bidder's colour marks the high
-    // bid, and on their turn a player clicks the bid they make. After the auction the declarer of a
-    // solo or köpmisär upgrades it, or keeps it, on the same table. Stacked, on phones, the six
-    // groups lie in two rows of three, column over column.
+    // The printed bid table in the middle of the table for the auction: a pawn in the bidder's
+    // colour marks the high bid. Bids are made in the bid menu; here the bids open to the player
+    // are ringed and the one they have picked is green. Stacked, on phones, the six groups lie in
+    // two rows of three, column over column.
     let { stacked = false }: { stacked?: boolean } = $props()
 
     const gameSession = getGameSession()
@@ -91,8 +91,8 @@
                 {#each group.rows as row (row.contract)}
                     <tr>
                         <td class="rank">{row.rank}</td>
-                        <th scope="row" class="name" title={contractSummary(row.contract)}>
-                            {row.name}
+                        <th scope="row" class="name">
+                            <ContractTerms contract={row.contract}>{row.name}</ContractTerms>
                         </th>
                         {#each row.cells as cell (cell.bid.colour ?? 'misar')}
                             {@const biddable = isBiddable(cell.bid)}
@@ -104,8 +104,7 @@
                                 class:high={isHigh(cell.bid)}
                             >
                                 {#if biddable}
-                                    <button
-                                        type="button"
+                                    <span
                                         class="bid"
                                         class:picked={isPicked(cell.bid)}
                                         class:hold={isHigh(cell.bid)}
@@ -114,10 +113,9 @@
                                                 ? 'Keep. '
                                                 : 'Hold. '
                                             : ''}{cellTitle(row, cell)}"
-                                        onclick={() => gameSession.pickOrBid(cell.bid)}
                                         >{#each pinnar as value, index (index)}<span class="amount"
                                                 >{value}</span
-                                            >{/each}</button
+                                            >{/each}</span
                                     >
                                 {:else}
                                     <span
@@ -298,11 +296,6 @@
         background: #fff7df;
         color: #3d2f18;
         font-weight: 700;
-        cursor: pointer;
-    }
-
-    .bid:hover {
-        background: #f7dd8f;
     }
 
     .bid.picked {
