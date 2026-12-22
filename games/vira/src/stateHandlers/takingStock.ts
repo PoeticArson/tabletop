@@ -8,6 +8,7 @@ import { HydratedTakeStock, isTakeStock, TakeStock } from '../actions/takeStock.
 import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedViraGameState } from '../model/gameState.js'
+import { afterTakingStock } from './transitions.js'
 
 export class TakingStockStateHandler implements MachineStateHandler<
     HydratedTakeStock,
@@ -25,7 +26,10 @@ export class TakingStockStateHandler implements MachineStateHandler<
         context.addSystemAction(TakeStock, { revealsInfo: true })
     }
 
-    onAction(): MachineState {
-        return MachineState.Discarding
+    onAction(
+        _action: HydratedTakeStock,
+        context: MachineContext<HydratedViraGameState>
+    ): MachineState {
+        return afterTakingStock(context.gameState)
     }
 }

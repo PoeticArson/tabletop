@@ -27,8 +27,11 @@ import {
 } from '../components/cards.js'
 import {
     bidValue,
+    Contract,
     ContractBid,
     Exposure,
+    gaskMisarDefinition,
+    mayPlayGaskMisar,
     offeredBids,
     sameBid,
     StockUse,
@@ -37,6 +40,7 @@ import {
     type ContractDefinition
 } from '../components/contracts.js'
 import { Auction, AuctionRules, newAuction } from './auction.js'
+import { lowGuardSuits } from './lowGuards.js'
 import {
     isOutcomeSettled,
     Outcome,
@@ -49,6 +53,7 @@ import {
     surrenderOutcome
 } from './payments.js'
 import { HydratedViraPlayerState, ViraPlayerState } from './playerState.js'
+import { ThiefPass, ThiefPenalty, thiefPasses, thiefPenalty } from './thiefPass.js'
 import { CompletedTrick, legalPlays, Trick, trickWinner } from './tricks.js'
 
 // Pagat: a packet of 4 to each player, then three rounds of 3.
@@ -71,6 +76,8 @@ export const HandRecord = Type.Object({
     declarerId: Type.String(),
     bid: ContractBid,
     trump: Type.Optional(SuitSchema),
+    // A gask played as a misär.
+    gaskMisar: Type.Boolean(),
     declarerTricks: Type.Integer({ minimum: 0 }),
     // Play stops once no further trick can change the payment.
     tricksPlayed: Type.Integer({ minimum: 0 }),
@@ -79,7 +86,10 @@ export const HandRecord = Type.Object({
     settlement: Settlement,
     // Betar each player put into the pool before the declarer could take their winnings.
     antes: Type.Integer({ minimum: 0 }),
-    // What the hand did to each balance, omköp and antes included.
+    // A won gök shows who passed it without the low guards it called for.
+    thiefPasses: Type.Array(ThiefPass),
+    thiefPenalty: Type.Optional(ThiefPenalty),
+    // What the hand did to each balance, omköp, antes and a thief's penalty included.
     changes: Type.Array(PinnarChange),
     pool: Type.Integer({ minimum: 0 })
 })
@@ -113,6 +123,8 @@ export const ViraGameState = Type.Object({
     declarerId: Type.Optional(Type.String()),
     bid: Type.Optional(ContractBid),
     trump: Type.Optional(SuitSchema),
+    // The declarer of a gask chose to play it as a misär.
+    gaskMisar: Type.Boolean(),
     // Turné, vingel, tringel: the top cards of the stock, turned face up for trumps until drawn.
     turned: Type.Array(CardIdSchema),
     // How many times the declarer has exchanged with the stock: omköp is the second.
@@ -161,6 +173,7 @@ export class HydratedViraGameState
     declare declarerId?: string
     declare bid?: ContractBid
     declare trump?: Suit
+    declare gaskMisar: boolean
     declare turned: string[]
     declare declarerExchanges: number
     declare omkopPinnar: number
@@ -238,6 +251,7 @@ export class HydratedViraGameState
         this.declarerId = undefined
         this.bid = undefined
         this.trump = undefined
+        this.gaskMisar = false
         this.turned = []
         this.declarerExchanges = 0
         this.omkopPinnar = 0
@@ -273,6 +287,18 @@ export class HydratedViraGameState
         return new AuctionRules(this.auction, this.seats(), this.offeredBids())
     }
 
+    pass(playerId: string) {
+        this.auctionRules().pass(playerId, () => lowGuardSuits(this.player(playerId).knownHand()))
+    }
+
+    // Over a gök: the suits with a low guard the player should hold to pass, and those they hold.
+    lowGuardsToPass(playerId: string): { needed: number; held: number } | undefined {
+        const needed = this.auctionRules().lowGuardsNeeded(playerId)
+        return needed === undefined
+            ? undefined
+            : { needed, held: lowGuardSuits(this.player(playerId).knownHand()) }
+    }
+
     closeAuction() {
         const { playerId, bid } = this.auctionRules().winner()
         this.declarerId = playerId
@@ -289,12 +315,18 @@ export class HydratedViraGameState
         return this.bid
     }
 
+    // A gask played as a misär takes the misär's definition.
     definition(): ContractDefinition {
-        return definitionOf(this.currentBid().contract)
+        const definition = definitionOf(this.currentBid().contract)
+        return this.gaskMisar ? gaskMisarDefinition(definition) : definition
     }
 
-    // Gallardo: a won solo or köpmisär may be upgraded to any higher contract of its type. The bid
-    // won is among the choices, to keep it.
+    isGask(): boolean {
+        return this.definition().keep !== undefined
+    }
+
+    // Gallardo: a won solo, köpmisär or gask may be upgraded to any higher contract of its type.
+    // The bid won is among the choices, to keep it.
     upgrades(): ContractBid[] {
         const type = this.definition().upgrade
         if (type === undefined) {
@@ -352,12 +384,47 @@ export class HydratedViraGameState
         this.trump = suit
     }
 
-    // Vira: the declarer picks up the whole stock.
+    // The cards of their hand the declarer keeps before taking the whole stock: the bid's number
+    // in gask, all of them in vira and gök.
+    keeps(): number {
+        return this.definition().keep ?? HandSize
+    }
+
+    // Gask 1 to 6: the declarer chooses the cards to keep, and discards the rest.
+    choosesCardsToKeep(): boolean {
+        return this.keeps() > 0 && this.discardsDue() > 0
+    }
+
+    private beforeTakingStock(): boolean {
+        return this.definition().stock === StockUse.WholeStock && this.stockCount > 0
+    }
+
+    // Vira, gask and gök: the declarer picks up the whole stock. In gask 0 they keep nothing, so
+    // their whole hand is discarded first.
     takeStock() {
-        const stock = this.knownStock()
-        this.player(this.currentDeclarerId()).takeIntoHand(stock)
+        const declarer = this.player(this.currentDeclarerId())
+        if (this.keeps() === 0) {
+            declarer.discard([...declarer.knownHand()])
+        }
+        assert(declarer.handCount === this.keeps(), `Keep ${this.keeps()} cards`)
+        declarer.takeIntoHand(this.knownStock())
         this.stock = []
         this.stockCount = 0
+    }
+
+    // In gask, trumps are named or misär declared once the stock is taken; in vira after discarding.
+    hasChosenGoal(): boolean {
+        return this.definition().kind === 'misar' || this.trump !== undefined
+    }
+
+    mayDeclareMisar(): boolean {
+        return this.isGask() && !this.hasChosenGoal() && mayPlayGaskMisar(this.currentBid())
+    }
+
+    declareMisar(playerId: string) {
+        assert(this.isDeclarer(playerId), `${playerId} is not the declarer`)
+        assert(this.mayDeclareMisar(), 'The declarer may not play a misär')
+        this.gaskMisar = true
     }
 
     // Turné, vingel, tringel: the top 1, 2 or 3 cards of the stock are turned face up. Returns them.
@@ -400,10 +467,11 @@ export class HydratedViraGameState
         return definition.kind === 'misar' ? definition.cards : HandSize
     }
 
-    // Down to the declarer's playing hand: 13 after picking up the stock in vira, one card in
-    // petite misär and in köpmisär 2 to 6, two in köpmisär 1.
+    // Down to the cards kept before taking the stock in gask; otherwise down to the declarer's
+    // playing hand: 13 after picking up the stock, 11 or 12 in a misär of that size.
     discardsDue(): number {
-        return this.player(this.currentDeclarerId()).handCount - this.declarerHandSize()
+        const target = this.beforeTakingStock() ? this.keeps() : this.declarerHandSize()
+        return this.player(this.currentDeclarerId()).handCount - target
     }
 
     discard(playerId: string, cardIds: readonly string[]) {
@@ -572,6 +640,12 @@ export class HydratedViraGameState
             : this.settlementFor(outcomeOf(definition, this.declarerTricks()))
         const antes = this.payPool(settlement.poolBetar)
         this.payOpponents(settlement.pinnarPerOpponent)
+        const thieves = this.isGokWon(settlement) ? thiefPasses(this.auction.gokPasses) : []
+        const penalty = thiefPenalty(thieves, this.opponentIds())
+        if (penalty !== undefined) {
+            this.player(penalty.thiefId).balance -= penalty.pinnar
+            this.player(penalty.partnerId).balance += penalty.pinnar
+        }
         const record: HandRecord = {
             deal: this.dealNumber(),
             dealerId: this.dealerId,
@@ -579,12 +653,15 @@ export class HydratedViraGameState
             declarerId,
             bid,
             ...(this.trump === undefined ? {} : { trump: this.trump }),
+            gaskMisar: this.gaskMisar,
             declarerTricks: this.declarerTricks(),
             tricksPlayed: this.tricks.length,
             surrendered: this.surrendered,
             secondExchange: this.declarerExchanges === 2,
             settlement,
             antes,
+            thiefPasses: thieves,
+            ...(penalty === undefined ? {} : { thiefPenalty: penalty }),
             changes: this.players.map((player) => ({
                 playerId: player.playerId,
                 pinnar:
@@ -603,6 +680,14 @@ export class HydratedViraGameState
             unusedStock,
             ...(this.isLastDeal() ? { poolShares: this.sharePool() } : {})
         }
+    }
+
+    private isGokWon(settlement: Settlement): boolean {
+        return (
+            this.currentBid().contract === Contract.Gok &&
+            !this.surrendered &&
+            settlement.outcome === Outcome.Won
+        )
     }
 
     leadingPlayerIds(): string[] {

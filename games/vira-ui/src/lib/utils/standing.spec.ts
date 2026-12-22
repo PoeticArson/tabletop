@@ -5,6 +5,7 @@ import { seatStanding } from './standing.js'
 const auction = {
     bidderId: 'c',
     passedIds: ['b'],
+    gokPasses: [],
     high: { playerId: 'a', bid: { contract: Contract.SevenSpel, colour: BidColour.Colour } }
 }
 

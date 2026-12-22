@@ -4,26 +4,33 @@ import {
     type MachineStateHandler,
     MachineContext
 } from '@tabletop/common'
+import { HydratedDeclareMisar, isDeclareMisar } from '../actions/declareMisar.js'
 import { HydratedNameTrump, isNameTrump, NameTrump } from '../actions/nameTrump.js'
 import { ActionType } from '../definition/actions.js'
 import { MachineState } from '../definition/states.js'
 import type { HydratedViraGameState } from '../model/gameState.js'
 import { afterTrump } from './transitions.js'
 
-// The declarer names trumps. After a bid in Preference there is only one suit to name, so the game
-// names it, with no player, in the cascade of the action that led here; the declarer has no turn.
+type NamingTrumpAction = HydratedNameTrump | HydratedDeclareMisar
+
+// The declarer names trumps, or in a gask 0 to 4 bid plain may play a misär instead (Pagat). After a
+// bid in Preference there is only one suit to name, so the game names it, with no player, in the
+// cascade of the action that led here; the declarer has no turn.
 export class NamingTrumpStateHandler implements MachineStateHandler<
-    HydratedNameTrump,
+    NamingTrumpAction,
     HydratedViraGameState
 > {
     isValidAction(
         action: HydratedAction,
         context: MachineContext<HydratedViraGameState>
-    ): action is HydratedNameTrump {
+    ): action is NamingTrumpAction {
+        const state = context.gameState
+        if (isDeclareMisar(action)) {
+            return state.mayDeclareMisar() && state.isDeclarer(action.playerId)
+        }
         if (!isNameTrump(action)) {
             return false
         }
-        const state = context.gameState
         // The game names a sole trump; otherwise the declarer chooses.
         return state.soleTrump() === undefined
             ? action.source === ActionSource.User &&
@@ -37,9 +44,12 @@ export class NamingTrumpStateHandler implements MachineStateHandler<
         context: MachineContext<HydratedViraGameState>
     ): ActionType[] {
         const state = context.gameState
-        return state.isDeclarer(playerId) && state.soleTrump() === undefined
-            ? [ActionType.NameTrump]
-            : []
+        if (!state.isDeclarer(playerId) || state.soleTrump() !== undefined) {
+            return []
+        }
+        return state.mayDeclareMisar()
+            ? [ActionType.NameTrump, ActionType.DeclareMisar]
+            : [ActionType.NameTrump]
     }
 
     enter(context: MachineContext<HydratedViraGameState>) {
@@ -53,7 +63,7 @@ export class NamingTrumpStateHandler implements MachineStateHandler<
     }
 
     onAction(
-        action: HydratedNameTrump,
+        action: NamingTrumpAction,
         context: MachineContext<HydratedViraGameState>
     ): MachineState {
         const state = context.gameState

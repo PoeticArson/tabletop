@@ -67,10 +67,15 @@ export function settle(
         case Outcome.Won:
             return { outcome, poolBetar: rates.won, pinnarPerOpponent: rate }
         case Outcome.Simple:
-            return { outcome, poolBetar: -rates.lost, pinnarPerOpponent: -rate }
+            return { outcome, poolBetar: paid(rates.lost), pinnarPerOpponent: paid(rate) }
         case Outcome.Codille:
-            return { outcome, poolBetar: -rates.codille, pinnarPerOpponent: -rate }
+            return { outcome, poolBetar: paid(rates.codille), pinnarPerOpponent: paid(rate) }
     }
+}
+
+// A loser's payment as a negative amount; a rate of 0 stays 0 rather than -0.
+function paid(amount: number): number {
+    return amount === 0 ? 0 : -amount
 }
 
 function poolRates(definition: ContractDefinition, afterSecondExchange: boolean): PoolRates {

@@ -1,6 +1,7 @@
 import { GameAction, type GameHydrator, type HydratedAction } from '@tabletop/common'
 import { HydratedBid, isBid } from '../actions/bid.js'
 import { HydratedDealHand, isDealHand } from '../actions/dealHand.js'
+import { HydratedDeclareMisar, isDeclareMisar } from '../actions/declareMisar.js'
 import { HydratedDiscard, isDiscard } from '../actions/discard.js'
 import { HydratedEndHand, isEndHand } from '../actions/endHand.js'
 import { HydratedExchange, isExchange } from '../actions/exchange.js'
@@ -33,6 +34,8 @@ export class ViraHydrator implements GameHydrator<ViraProjectedState, HydratedVi
                 return new HydratedTurnAgain(data)
             case isNameTrump(data):
                 return new HydratedNameTrump(data)
+            case isDeclareMisar(data):
+                return new HydratedDeclareMisar(data)
             case isTakeStock(data):
                 return new HydratedTakeStock(data)
             case isDiscard(data):

@@ -37,10 +37,10 @@
   "activePlayerIds": [
    "p1"
   ],
-  "createdAt": "2026-12-21T08:21:42.314Z",
+  "createdAt": "2026-12-22T01:50:13.928Z",
   "storage": "remote",
   "category": "standard",
-  "startedAt": "2026-12-21T08:21:42.314Z",
+  "startedAt": "2026-12-22T01:50:13.928Z",
   "protectedInformation": true,
   "progress": {
    "fraction": 0,
@@ -49,7 +49,7 @@
  },
  "state": {
   "systemVersion": 3,
-  "id": "jlVW30wlEcf_4EKvYL1f_",
+  "id": "gWQoC7BSgEFVrqVo_n1-U",
   "gameId": "scenario-vingel",
   "seed": 3367980177,
   "prng": {
@@ -213,6 +213,7 @@
     "p2",
     "p0"
    ],
+   "gokPasses": [],
    "high": {
     "playerId": "p1",
     "bid": {
@@ -220,6 +221,7 @@
     }
    }
   },
+  "gaskMisar": false,
   "turned": [
    "spades-K",
    "hearts-9"
@@ -245,7 +247,7 @@
    "bid": {
     "contract": "vingel6"
    },
-   "createdAt": "2026-12-21T08:21:42.315Z",
+   "createdAt": "2026-12-22T01:50:13.929Z",
    "index": 0,
    "undoPatch": [
     {
@@ -281,7 +283,8 @@
      "path": "/auction",
      "value": {
       "bidderId": "p1",
-      "passedIds": []
+      "passedIds": [],
+      "gokPasses": []
      }
     }
    ]
@@ -292,7 +295,7 @@
    "playerId": "p2",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T08:21:42.315Z",
+   "createdAt": "2026-12-22T01:50:13.929Z",
    "index": 1,
    "undoPatch": [
     {
@@ -340,7 +343,7 @@
    "playerId": "p0",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T08:21:42.316Z",
+   "createdAt": "2026-12-22T01:50:13.930Z",
    "index": 2,
    "undoPatch": [
     {
@@ -397,7 +400,7 @@
    "source": "system",
    "type": "TurnCards",
    "revealsInfo": true,
-   "createdAt": "2026-12-21T08:21:42.316Z",
+   "createdAt": "2026-12-22T01:50:13.930Z",
    "metadata": {
     "cardIds": [
      "spades-K",

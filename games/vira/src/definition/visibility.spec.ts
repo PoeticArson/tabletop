@@ -122,6 +122,38 @@ describe('what each Perspective sees', () => {
         }
     })
 
+    it('shows the low guards a player held passing a gök only to them', () => {
+        const session = startTestGame()
+        suitedDeal(session)
+        const [forehand = '', middle = '', dealer = ''] = seats(session)
+        session.act(forehand, ActionType.Bid, {
+            bid: { contract: Contract.Begar, colour: BidColour.Plain }
+        })
+        session.act(middle, ActionType.Bid, { bid: { contract: Contract.Gok } })
+
+        // The dealer's own view can count their low guards and pass before the host confirms.
+        const engine = new GameEngine(ViraRuntime)
+        const perspective = { kind: 'player', playerId: dealer } as const
+        const pass = {
+            id: 'guarded-pass',
+            gameId: session.game.id,
+            playerId: dealer,
+            source: ActionSource.User,
+            type: ActionType.Pass
+        }
+        const view = project(session, perspective)
+        expect(() =>
+            engine.executeAction({ game: session.game, state: view, action: pass, perspective })
+        ).not.toThrow()
+
+        session.act(dealer, ActionType.Pass)
+        for (const perspective of perspectives(session.state)) {
+            const [gokPass] = project(session, perspective).auction.gokPasses
+            expect(gokPass).toMatchObject({ playerId: dealer, needed: 2 })
+            expect(gokPass?.held !== undefined).toBe(viewer(perspective) === dealer)
+        }
+    })
+
     it('keeps the stock hidden from a solo declarer', () => {
         const session = startTestGame()
         const [forehand = ''] = seats(session)

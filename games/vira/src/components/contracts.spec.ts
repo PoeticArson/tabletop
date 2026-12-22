@@ -7,35 +7,47 @@ import {
     Contract,
     Contracts,
     definitionOf,
+    Exposure,
+    gaskMisarDefinition,
     isWellFormedBid,
+    mayPlayGaskMisar,
+    StockUse,
     offeredBids,
     trumpsAllowed
 } from './contracts.js'
 
 describe('the Stockholm bid table', () => {
-    it('lists the contracts in rising rank', () => {
+    it('lists all 40 contracts in rising rank', () => {
         const ranks = Contracts.map((definition) => definition.rank)
-        expect(ranks).toEqual([...ranks].sort((a, b) => a - b))
+        expect(ranks).toEqual(Array.from({ length: 40 }, (_, index) => index + 1))
         expect(Contracts.map((definition) => definition.contract)).toEqual([
             Contract.Begar,
             Contract.Turne6,
             Contract.SevenSpel,
             Contract.Vingel6,
+            Contract.Gask0,
+            Contract.Gok,
             Contract.Turne7,
             Contract.KopMisar1,
+            Contract.Gask1,
             Contract.EightSpel,
             Contract.Vingel7,
             Contract.Turne8,
             Contract.KopMisar2,
+            Contract.Gask2,
             Contract.Solo6,
             Contract.Vingel8,
             Contract.KopMisar3,
+            Contract.Gask3,
             Contract.NineSpel,
             Contract.KopMisar4,
+            Contract.Gask4,
             Contract.Tringel9,
             Contract.KopMisar5,
+            Contract.Gask6,
             Contract.Solo7,
             Contract.KopMisar6,
+            Contract.Gask5,
             Contract.Solo8,
             Contract.Vira,
             Contract.SoloPetiteMisar,
@@ -99,12 +111,70 @@ describe('the Stockholm bid table', () => {
         expect(definitionOf(Contract.KopMisar4)).toMatchObject({ buy: 4, cards: 12, pinnar: 1 })
     })
 
+    it('gives gask its goals, misärs and pinnar, and gök its own pool rates', () => {
+        const gask = (contract: Contract) => {
+            const definition = definitionOf(contract)
+            return definition.kind === 'suit'
+                ? {
+                      keep: definition.keep,
+                      tricks: definition.tricks,
+                      pinnar: Object.values(definition.pinnar),
+                      misar: definition.misar
+                  }
+                : undefined
+        }
+        expect(gask(Contract.Gask0)).toEqual({
+            keep: 0,
+            tricks: 7,
+            pinnar: [0, 0, 1],
+            misar: { cards: 11, exposure: Exposure.Closed }
+        })
+        expect(gask(Contract.Gask3)).toEqual({
+            keep: 3,
+            tricks: 10,
+            pinnar: [0, 1, 2],
+            misar: { cards: 12, exposure: Exposure.Ouverte }
+        })
+        expect(gask(Contract.Gask4)?.misar).toEqual({ cards: 13, exposure: Exposure.Ouverte })
+        expect(gask(Contract.Gask6)).toEqual({
+            keep: 6,
+            tricks: 12,
+            pinnar: [1, 2, 4],
+            misar: undefined
+        })
+        expect(gask(Contract.Gask5)).toMatchObject({ keep: 5, tricks: 12, pinnar: [1, 3, 5] })
+        expect(definitionOf(Contract.Gask2).pool).toEqual({ won: 1, lost: 1, codille: 2 })
+        expect(definitionOf(Contract.Gok)).toMatchObject({
+            kind: 'misar',
+            stock: StockUse.WholeStock,
+            cards: 13,
+            exposure: Exposure.Ouverte,
+            pinnar: 0,
+            pool: { won: 1, lost: 2, codille: 4 }
+        })
+    })
+
+    it('plays a gask misär at the first column of pinnar, and only when bid plain', () => {
+        expect(gaskMisarDefinition(definitionOf(Contract.Gask4))).toMatchObject({
+            kind: 'misar',
+            cards: 13,
+            exposure: Exposure.Ouverte,
+            pinnar: 1,
+            keep: 4
+        })
+        expect(mayPlayGaskMisar({ contract: Contract.Gask1, colour: BidColour.Plain })).toBe(true)
+        expect(mayPlayGaskMisar({ contract: Contract.Gask1, colour: BidColour.Colour })).toBe(false)
+        expect(mayPlayGaskMisar({ contract: Contract.Gask5, colour: BidColour.Plain })).toBe(false)
+    })
+
     it('bids misär without a colour and suit contracts with one', () => {
         expect(isWellFormedBid({ contract: Contract.SoloGrandeMisar })).toBe(true)
         expect(
             isWellFormedBid({ contract: Contract.SoloGrandeMisar, colour: BidColour.Plain })
         ).toBe(false)
         expect(isWellFormedBid({ contract: Contract.Solo9 })).toBe(false)
+        expect(isWellFormedBid({ contract: Contract.Gok })).toBe(true)
+        expect(isWellFormedBid({ contract: Contract.Gask2, colour: BidColour.Colour })).toBe(true)
     })
 })
 

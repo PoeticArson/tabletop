@@ -37,10 +37,10 @@
   "activePlayerIds": [
    "p1"
   ],
-  "createdAt": "2026-12-21T08:21:42.310Z",
+  "createdAt": "2026-12-22T01:50:13.924Z",
   "storage": "remote",
   "category": "standard",
-  "startedAt": "2026-12-21T08:21:42.310Z",
+  "startedAt": "2026-12-22T01:50:13.924Z",
   "protectedInformation": true,
   "progress": {
    "fraction": 0,
@@ -49,7 +49,7 @@
  },
  "state": {
   "systemVersion": 3,
-  "id": "i43Y8hGpuFB2qLD8vQ8DL",
+  "id": "cG63OocBu4xaifOlUOrHK",
   "gameId": "scenario-upgrading-a-solo",
   "seed": 3367980177,
   "prng": {
@@ -213,6 +213,7 @@
     "p2",
     "p0"
    ],
+   "gokPasses": [],
    "high": {
     "playerId": "p1",
     "bid": {
@@ -221,6 +222,7 @@
     }
    }
   },
+  "gaskMisar": false,
   "turned": [],
   "declarerExchanges": 0,
   "omkopPinnar": 0,
@@ -245,7 +247,7 @@
     "contract": "solo7",
     "colour": "plain"
    },
-   "createdAt": "2026-12-21T08:21:42.311Z",
+   "createdAt": "2026-12-22T01:50:13.925Z",
    "index": 0,
    "undoPatch": [
     {
@@ -281,7 +283,8 @@
      "path": "/auction",
      "value": {
       "bidderId": "p1",
-      "passedIds": []
+      "passedIds": [],
+      "gokPasses": []
      }
     }
    ]
@@ -292,7 +295,7 @@
    "playerId": "p2",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T08:21:42.311Z",
+   "createdAt": "2026-12-22T01:50:13.925Z",
    "index": 1,
    "undoPatch": [
     {
@@ -340,7 +343,7 @@
    "playerId": "p0",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T08:21:42.311Z",
+   "createdAt": "2026-12-22T01:50:13.925Z",
    "index": 2,
    "undoPatch": [
     {

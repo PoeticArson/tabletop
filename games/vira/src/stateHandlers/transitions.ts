@@ -12,7 +12,7 @@ export function afterContract(state: HydratedViraGameState): MachineState {
     const definition = state.definition()
     switch (definition.stock) {
         case StockUse.WholeStock:
-            return MachineState.TakingStock
+            return state.choosesCardsToKeep() ? MachineState.Discarding : MachineState.TakingStock
         case StockUse.Turn:
             return MachineState.Turning
     }
@@ -26,24 +26,33 @@ export function afterContract(state: HydratedViraGameState): MachineState {
     return state.discardsDue() > 0 ? MachineState.Discarding : beforeDeciding(state)
 }
 
+export function afterTakingStock(state: HydratedViraGameState): MachineState {
+    return state.isGask() ? MachineState.NamingTrump : MachineState.Discarding
+}
+
+// Once trumps are named, or a gask misär declared.
 export function afterTrump(state: HydratedViraGameState): MachineState {
     switch (state.definition().stock) {
         case StockUse.Purchase:
         case StockUse.Turn:
             return MachineState.Exchanging
         case StockUse.WholeStock:
-            return MachineState.Deciding
+            return state.discardsDue() > 0 ? MachineState.Discarding : beforeDeciding(state)
         case StockUse.OpponentsOnly:
             return beforeDeciding(state)
     }
 }
 
-// Vira names trumps after discarding; a petite misär goes on towards the declarer's decision; a
-// köpmisär, whose declarer has decided to play, to the opponents' exchange (Pagat).
+// Gask takes the stock once the cards to keep are chosen; vira names trumps after discarding; a
+// petite misär goes on towards the declarer's decision; a köpmisär, whose declarer has decided to
+// play, to the opponents' exchange (Pagat).
 export function afterDiscard(state: HydratedViraGameState): MachineState {
     switch (state.definition().stock) {
         case StockUse.WholeStock:
-            return MachineState.NamingTrump
+            if (state.stockCount > 0) {
+                return MachineState.TakingStock
+            }
+            return state.hasChosenGoal() ? beforeDeciding(state) : MachineState.NamingTrump
         case StockUse.Purchase:
             return toOpponentsExchange(state)
         default:

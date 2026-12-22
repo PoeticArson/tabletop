@@ -1,4 +1,4 @@
-import { assertExists } from '@tabletop/common'
+import { assert, assertExists } from '@tabletop/common'
 import * as Type from 'typebox'
 import { Suit, SuitCategory, Suits, inTrumpOrder, partnerSuit } from './cards.js'
 
@@ -8,21 +8,29 @@ export enum Contract {
     Turne6 = 'turne6',
     SevenSpel = 'sevenSpel',
     Vingel6 = 'vingel6',
+    Gask0 = 'gask0',
+    Gok = 'gok',
     Turne7 = 'turne7',
     KopMisar1 = 'kopMisar1',
+    Gask1 = 'gask1',
     EightSpel = 'eightSpel',
     Vingel7 = 'vingel7',
     Turne8 = 'turne8',
     KopMisar2 = 'kopMisar2',
+    Gask2 = 'gask2',
     Solo6 = 'solo6',
     Vingel8 = 'vingel8',
     KopMisar3 = 'kopMisar3',
+    Gask3 = 'gask3',
     NineSpel = 'nineSpel',
     KopMisar4 = 'kopMisar4',
+    Gask4 = 'gask4',
     Tringel9 = 'tringel9',
     KopMisar5 = 'kopMisar5',
+    Gask6 = 'gask6',
     Solo7 = 'solo7',
     KopMisar6 = 'kopMisar6',
+    Gask5 = 'gask5',
     Solo8 = 'solo8',
     Vira = 'vira',
     SoloPetiteMisar = 'soloPetiteMisar',
@@ -48,7 +56,7 @@ export enum StockUse {
     // Turné, vingel and tringel: the declarer turns cards up for trumps, then exchanges like a
     // purchase.
     Turn = 'turn',
-    // Vira: the declarer takes the whole stock.
+    // Vira, gask and gök: the declarer takes the whole stock.
     WholeStock = 'wholeStock',
     // Solo: only the opponents exchange.
     OpponentsOnly = 'opponentsOnly'
@@ -66,7 +74,8 @@ export enum Exposure {
 // A won contract may be upgraded to a higher one of its type (Gallardo).
 export enum UpgradeType {
     Solo = 'solo',
-    KopMisar = 'kopMisar'
+    KopMisar = 'kopMisar',
+    Gask = 'gask'
 }
 
 // Betar to or from the pool.
@@ -85,6 +94,14 @@ type BaseDefinition = {
     // After omköp, the second exchange; only contracts with a partial exchange have it.
     readonly secondExchangePool?: PoolRates
     readonly upgrade?: UpgradeType
+    // Gask: the cards of their hand the declarer keeps before taking the whole stock.
+    readonly keep?: number
+}
+
+// Gask 0 to 4 bid plain may be played as a misär instead.
+export type GaskMisar = {
+    readonly cards: 11 | 12 | 13
+    readonly exposure: Exposure
 }
 
 export type SuitContractDefinition = BaseDefinition & {
@@ -93,6 +110,7 @@ export type SuitContractDefinition = BaseDefinition & {
     // Turné, vingel, tringel: the cards turned up for trumps. They are not bid in colour.
     readonly turned?: 1 | 2 | 3
     readonly pinnar: Readonly<Record<SuitCategory, number>>
+    readonly misar?: GaskMisar
 }
 
 export type MisarContractDefinition = BaseDefinition & {
@@ -210,29 +228,73 @@ function soloMisar(
     } as const satisfies MisarContractDefinition
 }
 
+function gask(
+    contract: Contract,
+    rank: number,
+    keep: number,
+    tricks: number,
+    rates: number[],
+    misar?: GaskMisar
+) {
+    const [common = 0, second = 0, preference = 0] = rates
+    return {
+        contract,
+        rank,
+        kind: 'suit',
+        stock: StockUse.WholeStock,
+        keep,
+        tricks,
+        pool: SimpleGame,
+        upgrade: UpgradeType.Gask,
+        pinnar: pinnar(common, second, preference),
+        ...(misar === undefined ? {} : { misar })
+    } as const satisfies SuitContractDefinition
+}
+
+function gaskMisar(cards: 11 | 12 | 13, exposure: Exposure): GaskMisar {
+    return { cards, exposure }
+}
+
 // The Stockholm Vira Society's table (Pagat), for the contracts offered so far. Turné 8, vingel 8
-// and tringel 9 won after a second turn take 1 bet, as in Gallardo's table; Pagat's copy of the
-// Stockholm table has 0 for turné 8 and vingel 8 (a ruling, pending Gallardo's clarification).
+// and tringel 9 won after a second turn take 1 bet, as in Gallardo's (Sydgöken) table; Pagat's copy
+// of the Stockholm table has 0 for turné 8 and vingel 8 (a ruling, confirmed 2026-12-22).
 export const Contracts: readonly ContractDefinition[] = [
     purchase(Contract.Begar, 1, 6, [0, 0, 1]),
     turned(Contract.Turne6, 2, 1, 6, [0, 0, 1]),
     purchase(Contract.SevenSpel, 3, 7, [0, 0, 1]),
     turned(Contract.Vingel6, 4, 2, 6, [0, 1, 1], rates(1, 2, 4), rates(0, 6, 10)),
+    gask(Contract.Gask0, 5, 0, 7, [0, 0, 1], gaskMisar(11, Exposure.Closed)),
+    {
+        contract: Contract.Gok,
+        rank: 6,
+        kind: 'misar',
+        stock: StockUse.WholeStock,
+        cards: 13,
+        exposure: Exposure.Ouverte,
+        pool: rates(1, 2, 4),
+        pinnar: 0
+    },
     turned(Contract.Turne7, 7, 1, 7, [0, 1, 1]),
     kopMisar(Contract.KopMisar1, 8, 1, 11, 0),
+    gask(Contract.Gask1, 9, 1, 8, [0, 0, 1], gaskMisar(12, Exposure.Closed)),
     purchase(Contract.EightSpel, 10, 8, [0, 1, 1]),
     turned(Contract.Vingel7, 11, 2, 7, [1, 1, 3], rates(1, 2, 4), rates(0, 6, 10)),
     turned(Contract.Turne8, 12, 1, 8, [1, 1, 3], rates(2, 1, 2), rates(1, 3, 5)),
     kopMisar(Contract.KopMisar2, 13, 2, 12, 0),
+    gask(Contract.Gask2, 14, 2, 9, [0, 1, 1], gaskMisar(13, Exposure.Closed)),
     solo(Contract.Solo6, 15, 6, [0, 1, 1]),
     turned(Contract.Vingel8, 16, 2, 8, [1, 3, 5], rates(2, 2, 4), rates(1, 6, 10)),
     kopMisar(Contract.KopMisar3, 17, 3, 12, 0),
+    gask(Contract.Gask3, 18, 3, 10, [0, 1, 2], gaskMisar(12, Exposure.Ouverte)),
     purchase(Contract.NineSpel, 19, 9, [1, 1, 3]),
     kopMisar(Contract.KopMisar4, 20, 4, 12, 1),
+    gask(Contract.Gask4, 21, 4, 11, [1, 1, 3], gaskMisar(13, Exposure.Ouverte)),
     turned(Contract.Tringel9, 22, 3, 9, [3, 5, 11], rates(3, 3, 6), rates(1, 9, 15)),
     kopMisar(Contract.KopMisar5, 23, 5, 12, 1),
+    gask(Contract.Gask6, 24, 6, 12, [1, 2, 4]),
     solo(Contract.Solo7, 25, 7, [0, 1, 2]),
     kopMisar(Contract.KopMisar6, 26, 6, 12, 1),
+    gask(Contract.Gask5, 27, 5, 12, [1, 3, 5]),
     solo(Contract.Solo8, 28, 8, [1, 2, 4]),
     {
         contract: Contract.Vira,
@@ -264,6 +326,35 @@ export function definitionOf(contract: Contract): ContractDefinition {
     const definition = DefinitionsByContract.get(contract)
     assertExists(definition, `No contract ${contract}`)
     return definition
+}
+
+// A gask played as a misär: no trumps, and the pinnar of the table's first column (Gallardo).
+export function gaskMisarDefinition(definition: ContractDefinition): MisarContractDefinition {
+    assert(definition.kind === 'suit', `${definition.contract} is not a gask`)
+    const misar = definition.misar
+    assertExists(misar, `${definition.contract} cannot be played as a misär`)
+    return {
+        contract: definition.contract,
+        rank: definition.rank,
+        kind: 'misar',
+        stock: definition.stock,
+        pool: definition.pool,
+        ...(definition.upgrade === undefined ? {} : { upgrade: definition.upgrade }),
+        ...(definition.keep === undefined ? {} : { keep: definition.keep }),
+        cards: misar.cards,
+        exposure: misar.exposure,
+        pinnar: definition.pinnar[SuitCategory.Common]
+    }
+}
+
+// Pagat: only a gask bid plain may be played as a misär.
+export function mayPlayGaskMisar(bid: ContractBid): boolean {
+    const definition = definitionOf(bid.contract)
+    return (
+        definition.kind === 'suit' &&
+        definition.misar !== undefined &&
+        bid.colour === BidColour.Plain
+    )
 }
 
 export function isSuitContract(contract: Contract): boolean {

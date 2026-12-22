@@ -41,8 +41,8 @@ test('deals thirteen cards each, and Forehand opens the bidding on the bid table
     await createGame(page)
     await expect(page.locator('.hand .slot')).toHaveCount(13)
     await expect(page.locator('.header')).toContainText('Bidding')
-    // Every bid on the table, tringel 9 included.
-    await expect(page.locator('.bid-table button.bid')).toHaveCount(58)
+    // Every bid on the table, tringel 9 included: all 40 contracts, 20 of them in three colours.
+    await expect(page.locator('.bid-table button.bid')).toHaveCount(80)
     await expect(area(page).locator('button', { hasText: /^Pass$/ })).toHaveCount(0)
 })
 

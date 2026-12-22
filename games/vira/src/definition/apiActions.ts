@@ -1,4 +1,5 @@
 import { Bid } from '../actions/bid.js'
+import { DeclareMisar } from '../actions/declareMisar.js'
 import { Discard } from '../actions/discard.js'
 import { Exchange } from '../actions/exchange.js'
 import { NameTrump } from '../actions/nameTrump.js'
@@ -16,6 +17,7 @@ export const ViraApiActions = {
     [ActionType.Upgrade]: Upgrade,
     [ActionType.TurnAgain]: TurnAgain,
     [ActionType.NameTrump]: NameTrump,
+    [ActionType.DeclareMisar]: DeclareMisar,
     [ActionType.Discard]: Discard,
     [ActionType.Exchange]: Exchange,
     [ActionType.Stand]: Stand,

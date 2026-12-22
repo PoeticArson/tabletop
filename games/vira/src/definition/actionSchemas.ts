@@ -1,6 +1,7 @@
 import type * as Type from 'typebox'
 import { Bid } from '../actions/bid.js'
 import { DealHand } from '../actions/dealHand.js'
+import { DeclareMisar } from '../actions/declareMisar.js'
 import { Discard } from '../actions/discard.js'
 import { EndHand } from '../actions/endHand.js'
 import { Exchange } from '../actions/exchange.js'
@@ -24,6 +25,7 @@ export const ViraActionSchemas = {
     [ActionType.TurnCards]: TurnCards,
     [ActionType.TurnAgain]: TurnAgain,
     [ActionType.NameTrump]: NameTrump,
+    [ActionType.DeclareMisar]: DeclareMisar,
     [ActionType.TakeStock]: TakeStock,
     [ActionType.Discard]: Discard,
     [ActionType.Exchange]: Exchange,

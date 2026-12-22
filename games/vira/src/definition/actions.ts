@@ -6,6 +6,7 @@ export enum ActionType {
     TurnCards = 'TurnCards',
     TurnAgain = 'TurnAgain',
     NameTrump = 'NameTrump',
+    DeclareMisar = 'DeclareMisar',
     TakeStock = 'TakeStock',
     Discard = 'Discard',
     Exchange = 'Exchange',

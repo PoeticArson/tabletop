@@ -37,10 +37,10 @@
   "activePlayerIds": [
    "p1"
   ],
-  "createdAt": "2026-12-21T08:21:41.407Z",
+  "createdAt": "2026-12-22T01:50:13.318Z",
   "storage": "remote",
   "category": "standard",
-  "startedAt": "2026-12-21T08:21:41.407Z",
+  "startedAt": "2026-12-22T01:50:13.318Z",
   "protectedInformation": true,
   "progress": {
    "fraction": 0,
@@ -49,7 +49,7 @@
  },
  "state": {
   "systemVersion": 3,
-  "id": "jLa6mWaH6RkextJQRS7kA",
+  "id": "2nNAHlsxLeyzy4fTZVJaK",
   "gameId": "scenario-declarers-exchange",
   "seed": 3367980177,
   "prng": {
@@ -219,6 +219,7 @@
     "p2",
     "p0"
    ],
+   "gokPasses": [],
    "high": {
     "playerId": "p1",
     "bid": {
@@ -227,6 +228,7 @@
     }
    }
   },
+  "gaskMisar": false,
   "turned": [],
   "declarerExchanges": 0,
   "omkopPinnar": 0,
@@ -252,7 +254,7 @@
     "contract": "sevenSpel",
     "colour": "colour"
    },
-   "createdAt": "2026-12-21T08:21:41.410Z",
+   "createdAt": "2026-12-22T01:50:13.320Z",
    "index": 0,
    "undoPatch": [
     {
@@ -288,7 +290,8 @@
      "path": "/auction",
      "value": {
       "bidderId": "p1",
-      "passedIds": []
+      "passedIds": [],
+      "gokPasses": []
      }
     }
    ]
@@ -299,7 +302,7 @@
    "playerId": "p2",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T08:21:41.410Z",
+   "createdAt": "2026-12-22T01:50:13.320Z",
    "index": 1,
    "undoPatch": [
     {
@@ -347,7 +350,7 @@
    "playerId": "p0",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T08:21:41.411Z",
+   "createdAt": "2026-12-22T01:50:13.320Z",
    "index": 2,
    "undoPatch": [
     {
@@ -404,7 +407,7 @@
    "source": "user",
    "type": "NameTrump",
    "suit": "hearts",
-   "createdAt": "2026-12-21T08:21:41.411Z",
+   "createdAt": "2026-12-22T01:50:13.321Z",
    "index": 3,
    "undoPatch": [
     {

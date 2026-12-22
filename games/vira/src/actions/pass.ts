@@ -30,6 +30,6 @@ export class HydratedPass extends HydratableAction<typeof Pass> implements Pass 
     }
 
     apply(state: HydratedViraGameState) {
-        state.auctionRules().pass(this.playerId)
+        state.pass(this.playerId)
     }
 }

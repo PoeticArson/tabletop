@@ -37,10 +37,10 @@
   "activePlayerIds": [
    "p1"
   ],
-  "createdAt": "2026-12-21T08:21:41.439Z",
+  "createdAt": "2026-12-22T01:50:13.348Z",
   "storage": "remote",
   "category": "standard",
-  "startedAt": "2026-12-21T08:21:41.439Z",
+  "startedAt": "2026-12-22T01:50:13.348Z",
   "protectedInformation": true,
   "progress": {
    "fraction": 0,
@@ -49,7 +49,7 @@
  },
  "state": {
   "systemVersion": 3,
-  "id": "3P8Jyo0Kdv6Rh1gxDk2Wd",
+  "id": "HGsQk5ga1vAe6eXebARml",
   "gameId": "scenario-petite-misar-last-card",
   "seed": 3367980177,
   "prng": {
@@ -413,6 +413,7 @@
     "p2",
     "p0"
    ],
+   "gokPasses": [],
    "high": {
     "playerId": "p1",
     "bid": {
@@ -420,6 +421,7 @@
     }
    }
   },
+  "gaskMisar": false,
   "turned": [],
   "declarerExchanges": 0,
   "omkopPinnar": 0,
@@ -646,7 +648,7 @@
    "bid": {
     "contract": "soloPetiteMisar"
    },
-   "createdAt": "2026-12-21T08:21:41.440Z",
+   "createdAt": "2026-12-22T01:50:13.349Z",
    "index": 0,
    "undoPatch": [
     {
@@ -682,7 +684,8 @@
      "path": "/auction",
      "value": {
       "bidderId": "p1",
-      "passedIds": []
+      "passedIds": [],
+      "gokPasses": []
      }
     }
    ]
@@ -693,7 +696,7 @@
    "playerId": "p2",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T08:21:41.440Z",
+   "createdAt": "2026-12-22T01:50:13.349Z",
    "index": 1,
    "undoPatch": [
     {
@@ -741,7 +744,7 @@
    "playerId": "p0",
    "source": "user",
    "type": "Pass",
-   "createdAt": "2026-12-21T08:21:41.440Z",
+   "createdAt": "2026-12-22T01:50:13.349Z",
    "index": 2,
    "undoPatch": [
     {
@@ -800,7 +803,7 @@
    "cardIds": [
     "hearts-8"
    ],
-   "createdAt": "2026-12-21T08:21:41.441Z",
+   "createdAt": "2026-12-22T01:50:13.350Z",
    "index": 3,
    "undoPatch": [
     {
@@ -858,7 +861,7 @@
    "playerId": "p1",
    "source": "user",
    "type": "Stand",
-   "createdAt": "2026-12-21T08:21:41.441Z",
+   "createdAt": "2026-12-22T01:50:13.350Z",
    "index": 4,
    "undoPatch": [
     {
@@ -904,7 +907,7 @@
    "type": "Exchange",
    "revealsInfo": true,
    "cardIds": [],
-   "createdAt": "2026-12-21T08:21:41.441Z",
+   "createdAt": "2026-12-22T01:50:13.350Z",
    "metadata": {
     "count": 0,
     "drawn": []
@@ -953,7 +956,7 @@
    "type": "Exchange",
    "revealsInfo": true,
    "cardIds": [],
-   "createdAt": "2026-12-21T08:21:41.442Z",
+   "createdAt": "2026-12-22T01:50:13.351Z",
    "metadata": {
     "count": 0,
     "drawn": []
@@ -1010,7 +1013,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "hearts-2",
-   "createdAt": "2026-12-21T08:21:41.442Z",
+   "createdAt": "2026-12-22T01:50:13.351Z",
    "metadata": {},
    "index": 7,
    "undoPatch": [
@@ -1065,7 +1068,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "hearts-9",
-   "createdAt": "2026-12-21T08:21:41.443Z",
+   "createdAt": "2026-12-22T01:50:13.352Z",
    "metadata": {},
    "index": 8,
    "undoPatch": [
@@ -1120,7 +1123,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "diamonds-A",
-   "createdAt": "2026-12-21T08:21:41.443Z",
+   "createdAt": "2026-12-22T01:50:13.352Z",
    "metadata": {
     "trickWinnerId": "p2"
    },
@@ -1194,7 +1197,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "hearts-10",
-   "createdAt": "2026-12-21T08:21:41.444Z",
+   "createdAt": "2026-12-22T01:50:13.353Z",
    "metadata": {},
    "index": 10,
    "undoPatch": [
@@ -1249,7 +1252,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "diamonds-K",
-   "createdAt": "2026-12-21T08:21:41.444Z",
+   "createdAt": "2026-12-22T01:50:13.353Z",
    "metadata": {},
    "index": 11,
    "undoPatch": [
@@ -1304,7 +1307,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "hearts-3",
-   "createdAt": "2026-12-21T08:21:41.445Z",
+   "createdAt": "2026-12-22T01:50:13.354Z",
    "metadata": {
     "trickWinnerId": "p2"
    },
@@ -1375,7 +1378,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "hearts-J",
-   "createdAt": "2026-12-21T08:21:41.445Z",
+   "createdAt": "2026-12-22T01:50:13.354Z",
    "metadata": {},
    "index": 13,
    "undoPatch": [
@@ -1430,7 +1433,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "diamonds-Q",
-   "createdAt": "2026-12-21T08:21:41.446Z",
+   "createdAt": "2026-12-22T01:50:13.355Z",
    "metadata": {},
    "index": 14,
    "undoPatch": [
@@ -1485,7 +1488,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "hearts-4",
-   "createdAt": "2026-12-21T08:21:41.446Z",
+   "createdAt": "2026-12-22T01:50:13.355Z",
    "metadata": {
     "trickWinnerId": "p2"
    },
@@ -1556,7 +1559,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "hearts-Q",
-   "createdAt": "2026-12-21T08:21:41.447Z",
+   "createdAt": "2026-12-22T01:50:13.356Z",
    "metadata": {},
    "index": 16,
    "undoPatch": [
@@ -1611,7 +1614,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "diamonds-J",
-   "createdAt": "2026-12-21T08:21:41.447Z",
+   "createdAt": "2026-12-22T01:50:13.356Z",
    "metadata": {},
    "index": 17,
    "undoPatch": [
@@ -1666,7 +1669,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "hearts-5",
-   "createdAt": "2026-12-21T08:21:41.447Z",
+   "createdAt": "2026-12-22T01:50:13.357Z",
    "metadata": {
     "trickWinnerId": "p2"
    },
@@ -1737,7 +1740,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "hearts-K",
-   "createdAt": "2026-12-21T08:21:41.448Z",
+   "createdAt": "2026-12-22T01:50:13.357Z",
    "metadata": {},
    "index": 19,
    "undoPatch": [
@@ -1792,7 +1795,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "diamonds-10",
-   "createdAt": "2026-12-21T08:21:41.448Z",
+   "createdAt": "2026-12-22T01:50:13.358Z",
    "metadata": {},
    "index": 20,
    "undoPatch": [
@@ -1847,7 +1850,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "hearts-6",
-   "createdAt": "2026-12-21T08:21:41.449Z",
+   "createdAt": "2026-12-22T01:50:13.358Z",
    "metadata": {
     "trickWinnerId": "p2"
    },
@@ -1918,7 +1921,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "hearts-A",
-   "createdAt": "2026-12-21T08:21:41.449Z",
+   "createdAt": "2026-12-22T01:50:13.359Z",
    "metadata": {},
    "index": 22,
    "undoPatch": [
@@ -1973,7 +1976,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "diamonds-9",
-   "createdAt": "2026-12-21T08:21:41.450Z",
+   "createdAt": "2026-12-22T01:50:13.359Z",
    "metadata": {},
    "index": 23,
    "undoPatch": [
@@ -2028,7 +2031,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "hearts-7",
-   "createdAt": "2026-12-21T08:21:41.451Z",
+   "createdAt": "2026-12-22T01:50:13.360Z",
    "metadata": {
     "trickWinnerId": "p2"
    },
@@ -2099,7 +2102,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "spades-8",
-   "createdAt": "2026-12-21T08:21:41.451Z",
+   "createdAt": "2026-12-22T01:50:13.360Z",
    "metadata": {},
    "index": 25,
    "undoPatch": [
@@ -2154,7 +2157,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "diamonds-8",
-   "createdAt": "2026-12-21T08:21:41.452Z",
+   "createdAt": "2026-12-22T01:50:13.361Z",
    "metadata": {},
    "index": 26,
    "undoPatch": [
@@ -2209,7 +2212,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "spades-2",
-   "createdAt": "2026-12-21T08:21:41.452Z",
+   "createdAt": "2026-12-22T01:50:13.362Z",
    "metadata": {
     "trickWinnerId": "p2"
    },
@@ -2280,7 +2283,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "spades-9",
-   "createdAt": "2026-12-21T08:21:41.452Z",
+   "createdAt": "2026-12-22T01:50:13.362Z",
    "metadata": {},
    "index": 28,
    "undoPatch": [
@@ -2335,7 +2338,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "diamonds-7",
-   "createdAt": "2026-12-21T08:21:41.453Z",
+   "createdAt": "2026-12-22T01:50:13.363Z",
    "metadata": {},
    "index": 29,
    "undoPatch": [
@@ -2390,7 +2393,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "spades-3",
-   "createdAt": "2026-12-21T08:21:41.453Z",
+   "createdAt": "2026-12-22T01:50:13.363Z",
    "metadata": {
     "trickWinnerId": "p2"
    },
@@ -2461,7 +2464,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "spades-10",
-   "createdAt": "2026-12-21T08:21:41.454Z",
+   "createdAt": "2026-12-22T01:50:13.364Z",
    "metadata": {},
    "index": 31,
    "undoPatch": [
@@ -2516,7 +2519,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "diamonds-6",
-   "createdAt": "2026-12-21T08:21:41.455Z",
+   "createdAt": "2026-12-22T01:50:13.364Z",
    "metadata": {},
    "index": 32,
    "undoPatch": [
@@ -2571,7 +2574,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "spades-4",
-   "createdAt": "2026-12-21T08:21:41.456Z",
+   "createdAt": "2026-12-22T01:50:13.365Z",
    "metadata": {
     "trickWinnerId": "p2"
    },
@@ -2642,7 +2645,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "spades-J",
-   "createdAt": "2026-12-21T08:21:41.456Z",
+   "createdAt": "2026-12-22T01:50:13.365Z",
    "metadata": {},
    "index": 34,
    "undoPatch": [
@@ -2697,7 +2700,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "diamonds-5",
-   "createdAt": "2026-12-21T08:21:41.457Z",
+   "createdAt": "2026-12-22T01:50:13.366Z",
    "metadata": {},
    "index": 35,
    "undoPatch": [
@@ -2752,7 +2755,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "spades-5",
-   "createdAt": "2026-12-21T08:21:41.457Z",
+   "createdAt": "2026-12-22T01:50:13.366Z",
    "metadata": {
     "trickWinnerId": "p2"
    },
@@ -2823,7 +2826,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "spades-Q",
-   "createdAt": "2026-12-21T08:21:41.458Z",
+   "createdAt": "2026-12-22T01:50:13.367Z",
    "metadata": {},
    "index": 37,
    "undoPatch": [
@@ -2878,7 +2881,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "diamonds-4",
-   "createdAt": "2026-12-21T08:21:41.459Z",
+   "createdAt": "2026-12-22T01:50:13.368Z",
    "metadata": {},
    "index": 38,
    "undoPatch": [
@@ -2933,7 +2936,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "spades-6",
-   "createdAt": "2026-12-21T08:21:41.459Z",
+   "createdAt": "2026-12-22T01:50:13.368Z",
    "metadata": {
     "trickWinnerId": "p2"
    },
@@ -3004,7 +3007,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "spades-K",
-   "createdAt": "2026-12-21T08:21:41.461Z",
+   "createdAt": "2026-12-22T01:50:13.369Z",
    "metadata": {},
    "index": 40,
    "undoPatch": [
@@ -3059,7 +3062,7 @@
    "source": "user",
    "type": "PlayCard",
    "cardId": "diamonds-3",
-   "createdAt": "2026-12-21T08:21:41.461Z",
+   "createdAt": "2026-12-22T01:50:13.369Z",
    "metadata": {},
    "index": 41,
    "undoPatch": [
