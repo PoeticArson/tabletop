@@ -21,7 +21,7 @@ const ACTION = {
     drawStagger: 0.06,
     // Another player's discards: their seat's backs lift away.
     fade: 0.3,
-    // Vira: the whole stock goes to the declarer in one packet.
+    // Vira, gask and gök: the whole stock goes to the declarer in one packet.
     take: 0.5
 }
 // Undo, state-only history and reduced motion: every card straight to its new place at once,
@@ -199,7 +199,8 @@ export class ExchangeAnimator {
         })
     }
 
-    // Vira: the stock goes to the declarer as one packet.
+    // Vira, gask and gök: the stock goes to the declarer as one packet. In gask 0 the declarer's
+    // whole hand is discarded first, as any discard is, and the packet follows it.
     private async take(
         from: HydratedViraGameState,
         to: HydratedViraGameState,
@@ -214,11 +215,34 @@ export class ExchangeAnimator {
         if (!stock || !landing || count <= 0) {
             return
         }
-        await this.flights.launch(
-            [{ key: `${key}-take`, count, from: stock, to: landing, at: 0, duration: ACTION.take }],
-            timeline,
-            context
-        )
+        const before = from.getPlayerState(declarerId)
+        const after = to.getPlayerState(declarerId)
+        const setAside = after.discardCount - before.discardCount
+        const flights: Flight[] = []
+        let at = 0
+        if (setAside > 0) {
+            const discarded = (after.discards ?? []).slice(before.discardCount)
+            if (this.flights.isViewer(declarerId) && discarded.length === setAside) {
+                flights.push(...this.myDiscards(discarded, key, timeline))
+            } else {
+                const backs = this.places.backsOf(declarerId).slice(-setAside)
+                this.liftBacks(backs, timeline)
+                const landed = ACTION.discard + ACTION.drawAfter + ACTION.take
+                backs.forEach((back) =>
+                    timeline.set(back, { clearProps: 'opacity,transform' }, landed)
+                )
+            }
+            at = ACTION.discard + ACTION.drawAfter
+        }
+        flights.push({
+            key: `${key}-take`,
+            count,
+            from: stock,
+            to: landing,
+            at,
+            duration: ACTION.take
+        })
+        await this.flights.launch(flights, timeline, context)
     }
 
     // Without an action's story, my own cards go straight to where the step leaves them: to my

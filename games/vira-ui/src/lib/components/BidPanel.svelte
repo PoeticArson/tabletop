@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { ActionType, sameBid } from '@tabletop/vira'
+    import { ActionType, sameBid, ThiefPenaltyPinnar } from '@tabletop/vira'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
     import { bidText } from '$lib/utils/contractText.js'
 
@@ -14,6 +14,13 @@
         high !== undefined && gameSession.biddableBids.some((bid) => sameBid(bid, high.bid))
     )
     const confirm = $derived(gameSession.bidsOnClick ? '' : ' and confirm it')
+    // Over a gök: passing without the low guards needed is a thief pass.
+    const guards = $derived(gameSession.lowGuardsToPass)
+    const thief = $derived(guards !== undefined && guards.held < guards.needed)
+    const suitsWord = (count: number) => (count === 1 ? '1 suit' : `${count} suits`)
+    const thiefTitle = $derived(
+        `A thief pass: if the gök is won, you pay your partner ${ThiefPenaltyPinnar} pinnar, unless they passed it without the low guards too.`
+    )
 </script>
 
 <div class="panel">
@@ -27,6 +34,12 @@
             {:else}
                 Choose a higher bid on the table{confirm}, or pass.
             {/if}
+            {#if guards}
+                <span class="note"
+                    >To pass a gök you should hold a low guard in {suitsWord(guards.needed)}; you
+                    hold {guards.held === 0 ? 'none' : `one in ${suitsWord(guards.held)}`}.</span
+                >
+            {/if}
         {:else}
             You open the bidding: choose a bid on the table{confirm}.
         {/if}
@@ -38,8 +51,12 @@
             >
         {/if}
         {#if canPass}
-            <button type="button" class="choice pass" onclick={() => gameSession.pass()}
-                >Pass</button
+            <button
+                type="button"
+                class="choice pass"
+                class:danger={thief}
+                title={thief ? thiefTitle : undefined}
+                onclick={() => gameSession.pass()}>{thief ? 'Thief pass' : 'Pass'}</button
             >
         {/if}
     </div>

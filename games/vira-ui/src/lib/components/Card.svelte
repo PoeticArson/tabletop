@@ -3,12 +3,13 @@
     import { cardName } from '$lib/utils/cardFaces.js'
     import SuitIcon from './SuitIcon.svelte'
 
-    // `chosen`: picked to play. `marked`: chosen to discard.
+    // `chosen`: picked to play. `marked`: chosen to discard. `kept`: chosen to keep, in gask.
     let {
         cardId,
         selectable = false,
         chosen = false,
         marked = false,
+        kept = false,
         dimmed = false,
         onclick
     }: {
@@ -16,6 +17,7 @@
         selectable?: boolean
         chosen?: boolean
         marked?: boolean
+        kept?: boolean
         dimmed?: boolean
         onclick?: () => void
     } = $props()
@@ -38,6 +40,7 @@
     class:selectable
     class:chosen
     class:marked
+    class:kept
     class:dimmed
     aria-disabled={onclick ? !selectable : undefined}
     role={onclick ? undefined : 'img'}
@@ -161,13 +164,15 @@
         transform: translateY(-8%);
     }
 
-    .chosen {
+    .chosen,
+    .kept {
         --drop: 5px;
         --drop-color: rgb(0 0 0 / 0.4);
         transform: translateY(-14%);
     }
 
-    .chosen .face {
+    .chosen .face,
+    .kept .face {
         outline: 3px solid #6fcf97;
     }
 

@@ -31,6 +31,20 @@
     // keeping 300px below it for my hand.
     const trickScale = $derived(Math.min(Math.max((portraitHeight - 656) / 280, 1), 1.5))
 
+    // On phones the bid table lies over the strip, whose Preference its column signs repeat, and
+    // grows to be tapped, up to 1.2 times, in the room down to my hand: a bid is chosen with the
+    // hand in view. On a short phone it rises over the seats, down from the zoom controls, rather
+    // than shrink below full size.
+    let bidsHeight = $state(0)
+    let meHeight = $state(0)
+    const bidsBottom = $derived(portraitHeight - meHeight - 14 - 12)
+    const bidsTop = $derived(
+        bidsHeight > 0 ? Math.min(Math.max(bidsBottom - bidsHeight, 76), 226) : 226
+    )
+    const bidsScale = $derived(
+        bidsHeight > 0 && meHeight > 0 ? Math.min((bidsBottom - bidsTop) / bidsHeight, 1.2) : 1
+    )
+
     // The bid table lies in the middle of the table for the auction, and for the upgrade after it;
     // the last hand's trick still showing keeps the trick area there until it has gone.
     const showsBidTable = $derived(
@@ -79,6 +93,8 @@
     class:portrait={narrow.current}
     style:--table-h={narrow.current ? `${portraitHeight}px` : undefined}
     style:--trick-scale={narrow.current ? trickScale : undefined}
+    style:--bids-scale={narrow.current ? bidsScale : undefined}
+    style:--bids-top={narrow.current ? `${bidsTop}px` : undefined}
     data-drop-zone
     {@attach gameSession.cardPlaces.board()}
 >
@@ -90,7 +106,9 @@
     </div>
     <div class="strip"><TableCentre /></div>
     {#if showsBidTable}
-        <div class="bids"><BidTable /></div>
+        <div class="bids" bind:offsetHeight={bidsHeight}>
+            <BidTable stacked={narrow.current} />
+        </div>
     {:else if gameSession.shownTurned.length > 0}
         <div class="center"><TurnedCards /></div>
     {:else}
@@ -126,7 +144,7 @@
             {/each}
         </div>
     {/if}
-    <div class="me">
+    <div class="me" bind:offsetHeight={meHeight}>
         <div class="my-discards" {@attach gameSession.cardPlaces.myDiscards()}><MyDiscards /></div>
         <div data-drop-edge><Seat playerId={seats[0]} showBacks={false} /></div>
         <Hand cardWidth={narrow.current ? 132 : 112} width={narrow.current ? 724 : 1000} />
@@ -203,11 +221,10 @@
         transform: translateX(-50%);
     }
 
-    /* Larger on phones, to be tapped: nearly the table's width. Scaled within the transform, as
-       the trick is below. */
+    /* Stacked in two rows on phones, and scaled within the transform, as the trick is below. */
     .portrait .bids {
-        top: 330px;
-        transform: translateX(-50%) scale(1.25);
+        top: var(--bids-top);
+        transform: translateX(-50%) scale(var(--bids-scale));
         transform-origin: top center;
     }
 

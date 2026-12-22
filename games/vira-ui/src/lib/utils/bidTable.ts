@@ -27,6 +27,8 @@ export type BidCell = {
     pinnar: number
     category?: SuitCategory
     turnedPinnar?: readonly number[]
+    // Gask 0 to 4 bid plain may be played as a misär, at the same pinnar.
+    orMisar?: true
 }
 
 export type BidRow = {
@@ -86,7 +88,10 @@ function rowOf(definition: ContractDefinition): BidRow {
         cells: ColourColumns.map(({ colour, category }) => ({
             bid: { contract, colour },
             pinnar: definition.pinnar[category],
-            category
+            category,
+            ...(definition.misar !== undefined && colour === BidColour.Plain
+                ? { orMisar: true as const }
+                : {})
         }))
     }
 }
@@ -95,13 +100,17 @@ export enum BidGroupKind {
     WithStock = 'withStock',
     Turned = 'turned',
     KopMisar = 'kopMisar',
+    Gask = 'gask',
     Solo = 'solo',
     SoloMisar = 'soloMisar'
 }
 
 function groupOf(definition: ContractDefinition): BidGroupKind {
-    if (definition.stock === StockUse.Turn) {
-        return BidGroupKind.Turned
+    switch (definition.stock) {
+        case StockUse.Turn:
+            return BidGroupKind.Turned
+        case StockUse.WholeStock:
+            return BidGroupKind.Gask
     }
     if (definition.kind === 'misar') {
         return definition.stock === StockUse.Purchase
@@ -113,12 +122,23 @@ function groupOf(definition: ContractDefinition): BidGroupKind {
 
 // In the order of Gallardo's table.
 const GroupTitles: readonly [BidGroupKind, string][] = [
-    [BidGroupKind.WithStock, 'With the stock'],
+    [BidGroupKind.WithStock, 'Buying'],
     [BidGroupKind.Turned, 'Turned trumps'],
     [BidGroupKind.KopMisar, 'Köpmisär'],
+    [BidGroupKind.Gask, 'Gask'],
     [BidGroupKind.Solo, 'Solo'],
     [BidGroupKind.SoloMisar, 'Solo misär']
 ]
+
+// The columns a row's cells span: a turned contract's one cell spans all three.
+export function spanOf(row: BidRow): number {
+    return row.cells.reduce((count, cell) => count + (cell.turnedPinnar?.length ?? 1), 0)
+}
+
+// The columns a group's widest row spans: three for suit contracts, one for misärs alone.
+export function columnsOf(group: BidGroup): number {
+    return Math.max(...group.rows.map(spanOf))
+}
 
 // The contracts the game offers, grouped as on a printed bid table, each in rank order.
 export function bidTable(options: BidOptions): BidGroup[] {
@@ -144,7 +164,7 @@ export function cellTitle(row: BidRow, cell: BidCell): string {
             ? ' with Common, Second Preference or Preference trumps turned'
             : cell.category === undefined
               ? ''
-              : ` with ${categoryName(cell.category)} trumps`
+              : ` with ${categoryName(cell.category)} trumps${cell.orMisar ? ' or as a misär' : ''}`
     const { won, lost, codille } = row.pool
     const pool = `Pool: won +${betarText(won)}, lost −${betarText(lost)}, codille −${betarText(codille)}`
     return `${bidText(cell.bid)}: ${pinnar}${trumps}. ${pool}`

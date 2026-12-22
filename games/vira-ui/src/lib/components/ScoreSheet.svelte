@@ -54,7 +54,11 @@
                         )}
                         title={gameSession.getPlayerName(record.declarerId)}
                     ></span>
-                    {bidText(record.bid)}{record.trump ? ` ${suitSign(record.trump)}` : ''}
+                    {bidText(record.bid)}{record.gaskMisar
+                        ? ' misär'
+                        : record.trump
+                          ? ` ${suitSign(record.trump)}`
+                          : ''}
                     <span
                         class="result"
                         class:won={!record.surrendered && record.settlement.outcome === Outcome.Won}

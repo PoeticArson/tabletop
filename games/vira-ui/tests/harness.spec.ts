@@ -286,3 +286,77 @@ test('says who dealt the first hand at the foot of the history', async ({ page }
         /Cecilia dealt hand 1\. 2.? was turned: hearts are Preference/
     )
 })
+
+test('keeps a gask’s cards, takes the stock, then names trumps or plays misär', async ({
+    page
+}) => {
+    await openScenario(page, 'Gask keeping')
+    const keep = area(page).locator('button', { hasText: /^Keep/ })
+    await expect(keep).toHaveText('Keep: 0 of 2 chosen')
+    await expect(keep).toBeDisabled()
+    for (const card of ['hearts-A', 'hearts-K']) {
+        await page.locator(`.hand [data-card="${card}"]`).click({ position: { x: 6, y: 30 } })
+    }
+    await expect(page.locator('.hand .card.kept')).toHaveCount(2)
+    await keep.click()
+    await expect(page.locator('.hand .slot')).toHaveCount(15)
+    await expect(page.locator('[aria-label="Your discards"] .card')).toHaveCount(11)
+    await expect(page.locator('.stock .count')).toHaveText('0')
+    await expect(area(page).locator('button', { hasText: 'Misär' })).toBeVisible()
+    await area(page).locator('button', { hasText: 'Misär' }).click()
+    await expect(area(page)).toContainText('Choose 2 cards to discard, and play the misär with 13')
+})
+
+test('plays a gask as a misär, named as such', async ({ page }) => {
+    await openScenario(page, 'Gask trumps or misar')
+    await area(page).locator('button', { hasText: 'Misär' }).click()
+    await expect(area(page)).toContainText('Choose 2 cards to discard, and play the misär with 12')
+    const slots = page.locator('.hand .slot')
+    for (const index of [12, 13]) {
+        await slots.nth(index).click({ position: { x: 6, y: 30 } })
+    }
+    await area(page).locator('button', { hasText: 'Discard 2 cards' }).click()
+    await expect(area(page)).toContainText('Play Gask 1 as misär, or surrender?')
+    await expect(page.locator('.stakes')).toContainText('Gask 1: take no trick with 12 cards')
+})
+
+test('offers a thief pass over a gök to a player short of low guards', async ({ page }) => {
+    await openScenario(page, 'Gok thief pass')
+    await expect(area(page)).toContainText(
+        'To pass a gök you should hold a low guard in 2 suits; you hold one in 1 suit'
+    )
+    const pass = area(page).locator('button', { hasText: 'Thief pass' })
+    await expect(pass).toHaveAttribute('title', /you pay your partner 3 pinnar/)
+    await pass.click()
+    // Anna, next, holds the one low guard she needs: an honest pass.
+    await expect(area(page)).toContainText('you hold one in 1 suit')
+    await expect(area(page).locator('button', { hasText: /^Pass$/ })).toBeVisible()
+})
+
+test('makes the thief pay once the gök is won', async ({ page }) => {
+    await openScenario(page, 'Gok last card')
+    for (const seat of ['Anna', 'Björn', 'Cecilia']) {
+        await expect(page.locator('.me .plate .name')).toHaveText(seat)
+        const card = page.locator('.hand .card.selectable').first()
+        await card.click()
+        await card.click()
+    }
+    const summary = page.locator('.summary')
+    await expect(summary).toContainText('Björn played Gök')
+    await expect(summary).toContainText(
+        'Cecilia passed the gök as a thief, holding low guards in 1 of the 2 suits needed, and pays Anna 3 pinnar'
+    )
+})
+
+test('fits the bid table across a phone’s table, above the hand', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openScenario(page, 'Gok thief pass')
+    const table = await page.locator('.table').boundingBox()
+    const bids = await page.locator('.bid-table').boundingBox()
+    const me = await page.locator('.me').boundingBox()
+    expect(table && bids && me).toBeTruthy()
+    if (!table || !bids || !me) return
+    expect(bids.x).toBeGreaterThanOrEqual(table.x)
+    expect(bids.x + bids.width).toBeLessThanOrEqual(table.x + table.width)
+    expect(bids.y + bids.height).toBeLessThanOrEqual(me.y)
+})

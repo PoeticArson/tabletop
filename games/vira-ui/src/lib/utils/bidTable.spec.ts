@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BidColour, BidLadder, Contract } from '@tabletop/vira'
-import { BidGroupKind, bidTable, cellTitle } from './bidTable.js'
+import { BidGroupKind, bidTable, cellTitle, columnsOf, spanOf } from './bidTable.js'
 
 describe('the bid table', () => {
     const groups = bidTable({ tringel: true })
@@ -13,13 +13,7 @@ describe('the bid table', () => {
 
     it('groups the contracts as Gallardo’s table does, each in rank order', () => {
         expect(groups.map((group) => group.rows.map((row) => row.contract))).toEqual([
-            [
-                Contract.Begar,
-                Contract.SevenSpel,
-                Contract.EightSpel,
-                Contract.NineSpel,
-                Contract.Vira
-            ],
+            [Contract.Begar, Contract.SevenSpel, Contract.EightSpel, Contract.NineSpel],
             [
                 Contract.Turne6,
                 Contract.Vingel6,
@@ -36,6 +30,17 @@ describe('the bid table', () => {
                 Contract.KopMisar4,
                 Contract.KopMisar5,
                 Contract.KopMisar6
+            ],
+            [
+                Contract.Gask0,
+                Contract.Gok,
+                Contract.Gask1,
+                Contract.Gask2,
+                Contract.Gask3,
+                Contract.Gask4,
+                Contract.Gask6,
+                Contract.Gask5,
+                Contract.Vira
             ],
             [
                 Contract.Solo6,
@@ -59,7 +64,7 @@ describe('the bid table', () => {
     })
 
     it('shows the pinnar of each trump category under its bid', () => {
-        const vira = groups[0]?.rows.find((row) => row.contract === Contract.Vira)
+        const vira = group(BidGroupKind.Gask)?.rows.find((row) => row.contract === Contract.Vira)
         expect(vira?.cells.map((cell) => [cell.bid.colour, cell.pinnar])).toEqual([
             [BidColour.Plain, 2],
             [BidColour.Colour, 4],
@@ -81,6 +86,19 @@ describe('the bid table', () => {
         expect(tringel && cell && cellTitle(tringel, cell)).toBe(
             'Tringel 9: 3, 5 or 11 pinnar from or to each opponent with Common, Second Preference or Preference trumps turned. Pool: won +3 betar, lost −3 betar, codille −6 betar'
         )
+    })
+
+    it('gives gök one cell among gask’s three, and says a plain gask may be a misär', () => {
+        const gask = group(BidGroupKind.Gask)
+        expect(gask && columnsOf(gask)).toBe(3)
+        const gok = gask?.rows.find((row) => row.contract === Contract.Gok)
+        expect(gok && spanOf(gok)).toBe(1)
+        const gask2 = gask?.rows.find((row) => row.contract === Contract.Gask2)
+        const [plain, colour] = gask2?.cells ?? []
+        expect(gask2 && plain && cellTitle(gask2, plain)).toBe(
+            'Gask 2: 0 pinnar from or to each opponent with Common trumps or as a misär. Pool: won +1 bet, lost −1 bet, codille −2 betar'
+        )
+        expect(colour?.orMisar).toBeUndefined()
     })
 
     it('leaves tringel 9 out of a game set up without it', () => {

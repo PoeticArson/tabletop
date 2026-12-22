@@ -448,3 +448,82 @@ function sevenSpelInColour(slug, name) {
     check(session.state.machineState === MachineState.Deciding, 'Deciding')
     write(slug, session)
 }
+
+// 14. Gask 2, kept: Anna chooses the two cards she keeps before taking the whole stock.
+{
+    const slug = 'gask-keeping'
+    const { session, forehand } = handStart(
+        slug,
+        'Gask, keeping cards',
+        deal({ forehand: [...cards(Suit.Hearts, 'A', 'K'), ...cards(Suit.Spades, 'A')] }, 14)
+    )
+    session.act(forehand, ActionType.Bid, plain(Contract.Gask2))
+    passBoth(session)
+    session.act(forehand, ActionType.Upgrade, plain(Contract.Gask2))
+    check(session.hydrated().choosesCardsToKeep(), 'Choosing cards to keep')
+    write(slug, session)
+}
+
+// 15. Gask 1: Anna kept her ace of hearts and took the stock; she names trumps or plays misär.
+{
+    const slug = 'gask-trumps-or-misar'
+    const { session, forehand } = handStart(
+        slug,
+        'Gask, trumps or misär',
+        deal({ forehand: cards(Suit.Hearts, 'A') }, 15)
+    )
+    session.act(forehand, ActionType.Bid, plain(Contract.Gask1))
+    passBoth(session)
+    session.act(forehand, ActionType.Upgrade, plain(Contract.Gask1))
+    const discards = session.hand(forehand).filter((card) => card !== cardId(Suit.Hearts, Rank.Ace))
+    session.act(forehand, ActionType.Discard, { cardIds: discards })
+    check(session.validActions(forehand).includes(ActionType.DeclareMisar), 'May play misär')
+    write(slug, session)
+}
+
+// Anna holds every heart, Björn every spade, Cecilia every diamond, the stock every club. Anna
+// opens begär and Björn bids gök; Cecilia, with a low guard only in diamonds, must pass as a thief
+// or bid higher. Shared by the next two scenarios.
+function gokOverBegar(slug, name) {
+    const all = (suit) => Object.values(Rank).map((rank) => cardId(suit, rank))
+    const started = handStart(slug, name, {
+        hands: [all(Suit.Hearts), all(Suit.Spades), all(Suit.Diamonds)],
+        stock: all(Suit.Clubs)
+    })
+    const { session, forehand, middle, dealer } = started
+    session.act(forehand, ActionType.Bid, plain(Contract.Begar))
+    session.act(middle, ActionType.Bid, { bid: { contract: Contract.Gok } })
+    check(session.activePlayerId() === dealer, 'Cecilia to bid or pass')
+    return started
+}
+
+// 16. Cecilia faces Björn's gök with a low guard in one suit of the two needed: a thief pass.
+{
+    const slug = 'gok-thief-pass'
+    const { session, dealer } = gokOverBegar(slug, 'Gök, a thief pass')
+    check(
+        session.hydrated().lowGuardsToPass(dealer)?.held === 1,
+        'Cecilia holds one low guard of two'
+    )
+    write(slug, session)
+}
+
+// 17. Cecilia passed Björn's gök as a thief, Anna honestly; Björn has lost every trick but the
+// last. Anna leads her last heart: Björn wins the gök, and Cecilia pays Anna.
+{
+    const slug = 'gok-last-card'
+    const { session, forehand, middle, dealer } = gokOverBegar(slug, 'Gök, the last card')
+    session.act(dealer, ActionType.Pass)
+    session.act(forehand, ActionType.Pass)
+    const clubs = Object.values(Rank).map((rank) => cardId(Suit.Clubs, rank))
+    session.act(middle, ActionType.Discard, { cardIds: clubs })
+    session.act(middle, ActionType.Stand)
+    while (session.state.tricks.length < 12 || session.state.trick?.plays.length !== 0) {
+        const playerId = session.activePlayerId()
+        const [card] = session.hydrated().legalPlays(playerId)
+        session.act(playerId, ActionType.PlayCard, { cardId: card })
+    }
+    check(session.state.machineState === MachineState.Playing, 'The last trick to play')
+    check(session.activePlayerId() === forehand, 'Anna leads the last trick')
+    write(slug, session)
+}

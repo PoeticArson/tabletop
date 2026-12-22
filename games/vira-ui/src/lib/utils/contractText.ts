@@ -85,8 +85,11 @@ export function bidText(bid: ContractBid): string {
         : `${name} ${colourName(bid.colour)}`
 }
 
-// "8-spel in colour, hearts trumps".
-export function playedText(bid: ContractBid, trump: Suit | undefined): string {
+// "8-spel in colour, hearts trumps"; "Gask 2 as misär" for a gask played as a misär.
+export function playedText(bid: ContractBid, trump: Suit | undefined, gaskMisar: boolean): string {
+    if (gaskMisar) {
+        return `${bidText(bid)} as misär`
+    }
     return trump === undefined ? bidText(bid) : `${bidText(bid)}, ${suitName(trump)} trumps`
 }
 
@@ -114,8 +117,8 @@ export function goalText(contract: Contract): string {
         : `take no trick, playing ${definition.cards} cards`
 }
 
-export function outcomeText(contract: Contract, outcome: Outcome): string {
-    const misar = definitionOf(contract).kind === 'misar'
+export function outcomeText(contract: Contract, outcome: Outcome, gaskMisar: boolean): string {
+    const misar = gaskMisar || definitionOf(contract).kind === 'misar'
     switch (outcome) {
         case Outcome.Won:
             return 'won'

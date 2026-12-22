@@ -8,14 +8,24 @@
         type ContractBid
     } from '@tabletop/vira'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
-    import { BidGroupKind, bidTable, cellTitle, ColourColumns } from '$lib/utils/bidTable.js'
+    import {
+        BidGroupKind,
+        bidTable,
+        cellTitle,
+        ColourColumns,
+        columnsOf,
+        spanOf
+    } from '$lib/utils/bidTable.js'
     import { contractSummary } from '$lib/utils/contractSummary.js'
     import { colourName } from '$lib/utils/contractText.js'
     import SuitIcon from './SuitIcon.svelte'
 
     // The printed bid table the auction is played on: a pawn in the bidder's colour marks the high
     // bid, and on their turn a player clicks the bid they make. After the auction the declarer of a
-    // solo or köpmisär upgrades it, or keeps it, on the same table.
+    // solo or köpmisär upgrades it, or keeps it, on the same table. Stacked, on phones, the six
+    // groups lie in two rows of three, column over column.
+    let { stacked = false }: { stacked?: boolean } = $props()
+
     const gameSession = getGameSession()
     const state = $derived(gameSession.gameState)
     const groups = $derived(bidTable({ tringel: state.tringel }))
@@ -41,7 +51,7 @@
     }
 </script>
 
-<div class="bid-table" class:bidding aria-label="Bid table">
+<div class="bid-table" class:bidding class:stacked aria-label="Bid table">
     {#each groups as group (group.title)}
         <table class="group">
             <caption>{group.title}</caption>
@@ -56,7 +66,7 @@
                         <th scope="col" class="column" title="Preference trumps turned">
                             <span class="signs"><SuitIcon suit={preference} /></span>
                         </th>
-                    {:else if group.rows[0]?.cells.length === 1}
+                    {:else if columnsOf(group) === 1}
                         <th scope="col" class="column">Pinnar</th>
                     {:else}
                         {#each ColourColumns as { colour } (colour)}
@@ -144,6 +154,10 @@
                                 {/if}
                             </td>
                         {/each}
+                        <!-- Gök has one cell among gask's three: the others are empty, as printed. -->
+                        {#each { length: columnsOf(group) - spanOf(row) }, index (index)}
+                            <td class="cell empty" aria-hidden="true">•</td>
+                        {/each}
                     </tr>
                 {/each}
             </tbody>
@@ -164,6 +178,18 @@
         background: #f4ead2;
         color: #3d2f18;
         font-family: Georgia, 'Times New Roman', serif;
+    }
+
+    .stacked {
+        display: grid;
+        grid-template-columns: repeat(3, auto);
+        row-gap: 8px;
+        padding: 8px 12px 10px;
+    }
+
+    .stacked td,
+    .stacked tbody th {
+        height: 28px;
     }
 
     .group {
@@ -243,6 +269,11 @@
         border-radius: 5px;
         font-size: 0.95rem;
         font-variant-numeric: tabular-nums;
+    }
+
+    .empty {
+        font-size: 0.7rem;
+        color: #b59f6e;
     }
 
     .value.closed {

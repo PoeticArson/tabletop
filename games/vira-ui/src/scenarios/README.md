@@ -44,3 +44,10 @@ The players are Anna, Björn and Cecilia. In every scenario but **Last deal**, A
 - **Köpmisär**: Anna won köpmisär 3, kept it, and has bought three. She may play, surrender, or buy three again (omköp, for no pinnar in köpmisär 3).
     - Buy again: exactly three cards, no more, no fewer.
     - Play: she first discards one card, to play a closed misär with 12, and then Björn buys from the stock.
+- **Gask, keeping cards**: Anna won gask 2 bid plain and kept it. She chooses the two cards she keeps (A♥ K♥ suit her); the rest of her hand is discarded, and she takes the whole stock.
+    - She then names trumps, playing for 9 tricks, or plays misär with 13 cards, and discards down to 13.
+- **Gask, trumps or misär**: Anna won gask 1 bid plain, kept the A♥ and took the stock: 14 cards. She names trumps (8 tricks with 13) or plays misär (no trick with 12, discarding two).
+    - Either way she then plays or surrenders; there is no opponents' exchange.
+- **Gök, a thief pass**: Anna opened begär and Björn bid gök. Cecilia, with every diamond, has a low guard in one suit of the two she needs to pass honestly.
+    - Her Pass reads "Thief pass". Passing, Anna follows; her hearts give her the one low guard the second passer needs.
+- **Gök, the last card**: Cecilia passed Björn's gök as a thief and Anna honestly; Björn, with every spade, has lost no trick in twelve. Play the last trick: the summary shows Björn's gök won, and Cecilia paying Anna 3 pinnar.

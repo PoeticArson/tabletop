@@ -23,7 +23,8 @@
 
 <div class="panel">
     <p>
-        Play {bid ? playedText(bid, state.trump) : 'your contract'}, or surrender?{open && royale
+        Play {bid ? playedText(bid, state.trump, state.gaskMisar) : 'your contract'}, or surrender?{open &&
+        royale
             ? ' Your hand lies face up.'
             : ''}
         {#if cost}<span class="note">Surrendering {settlementText(cost)}.</span>{/if}

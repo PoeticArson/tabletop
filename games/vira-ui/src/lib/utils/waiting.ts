@@ -7,8 +7,12 @@ export type WaitingTable = Pick<
     | 'auction'
     | 'bid'
     | 'trump'
+    | 'gaskMisar'
     | 'stockCount'
     | 'discardsDue'
+    | 'choosesCardsToKeep'
+    | 'keeps'
+    | 'mayDeclareMisar'
     | 'mayDeclarerExchange'
     | 'mayTurnAgain'
 >
@@ -19,7 +23,9 @@ function cardsText(count: number): string {
 
 // What a waiting player is told: whose decision it is and what it is. `name` is the acting player.
 export function waitingText(table: WaitingTable, name: string): string {
-    const contract = table.bid ? playedText(table.bid, table.trump) : 'the contract'
+    const contract = table.bid
+        ? playedText(table.bid, table.trump, table.gaskMisar)
+        : 'the contract'
     switch (table.machineState) {
         case MachineState.Bidding:
             return table.auction.high
@@ -28,11 +34,13 @@ export function waitingText(table: WaitingTable, name: string): string {
         case MachineState.Upgrading:
             return `Waiting for ${name} to keep ${table.bid ? bidText(table.bid) : 'the contract'} or upgrade it`
         case MachineState.NamingTrump:
-            return `Waiting for ${name} to name trumps for ${table.bid ? bidText(table.bid) : 'the contract'}`
+            return `Waiting for ${name} to name trumps${table.mayDeclareMisar() ? ' or play misär' : ''} for ${table.bid ? bidText(table.bid) : 'the contract'}`
         case MachineState.Exchanging:
             return `Waiting for ${name} to exchange with the stock (${cardsText(table.stockCount)})`
         case MachineState.Discarding:
-            return `Waiting for ${name} to discard ${cardsText(table.discardsDue())}`
+            return table.choosesCardsToKeep()
+                ? `Waiting for ${name} to keep ${cardsText(table.keeps())} and take the stock`
+                : `Waiting for ${name} to discard ${cardsText(table.discardsDue())}`
         case MachineState.Deciding:
             return table.mayDeclarerExchange()
                 ? `Waiting for ${name} to play ${contract}, surrender, or exchange again`

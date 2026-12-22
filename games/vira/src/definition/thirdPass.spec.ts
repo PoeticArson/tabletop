@@ -43,6 +43,7 @@ describe('gask', () => {
         const { session, forehand } = suitedGame()
         forehandDeclares(session, gask(Contract.Gask2))
         expect(session.state.machineState).toBe(MachineState.Discarding)
+        expect(session.hydrated().choosesCardsToKeep()).toBe(true)
         expect(session.activePlayerId()).toBe(forehand)
         expect(() =>
             session.act(forehand, ActionType.Discard, {
@@ -63,6 +64,7 @@ describe('gask', () => {
         session.act(forehand, ActionType.NameTrump, { suit: Suit.Clubs })
         expect(session.state.machineState).toBe(MachineState.Discarding)
         expect(session.hydrated().discardsDue()).toBe(2)
+        expect(session.hydrated().choosesCardsToKeep()).toBe(false)
         session.act(forehand, ActionType.Discard, { cardIds: cards(Suit.Clubs, '3', '2') })
 
         expect(session.state.machineState).toBe(MachineState.Deciding)

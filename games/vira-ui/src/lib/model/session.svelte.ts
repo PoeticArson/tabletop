@@ -9,6 +9,7 @@ import { assertExists, type GameAction } from '@tabletop/common'
 import {
     ActionType,
     Bid,
+    DeclareMisar,
     Discard,
     Exchange,
     isEndHand,
@@ -66,9 +67,10 @@ type SessionOptions = ConstructorParameters<
 >[0]
 
 // The cards a player chooses from their hand, and how many: an exchange draws as many from the
-// stock, omköp needs at least one, a discard an exact number.
+// stock, omköp needs at least one, a discard an exact number. In gask the declarer chooses the
+// cards to keep before taking the stock, and the rest are discarded.
 export type CardChoice = {
-    kind: 'exchange' | 'omkop' | 'discard'
+    kind: 'exchange' | 'omkop' | 'discard' | 'keep'
     min: number
     max: number
 }
@@ -194,6 +196,10 @@ export class ViraGameSession extends GameSession<ViraProjectedState, HydratedVir
 
     readonly cardChoice: CardChoice | undefined = $derived.by(() => {
         if (this.canTake(ActionType.Discard)) {
+            if (this.gameState.choosesCardsToKeep()) {
+                const keep = this.gameState.keeps()
+                return { kind: 'keep', min: keep, max: keep }
+            }
             const due = this.gameState.discardsDue()
             return { kind: 'discard', min: due, max: due }
         }
@@ -214,6 +220,13 @@ export class ViraGameSession extends GameSession<ViraProjectedState, HydratedVir
             ? []
             : chosenCardsOf(this.cardsSelection).filter((cardId) => hand.includes(cardId))
     })
+
+    // Over a gök: the low guards the player should hold to pass, and those they hold.
+    readonly lowGuardsToPass: { needed: number; held: number } | undefined = $derived(
+        this.canTake(ActionType.Pass)
+            ? this.gameState.lowGuardsToPass(this.myPlayerId())
+            : undefined
+    )
 
     // What the declarer would pay to surrender now, and before exchanging again.
     readonly surrenderCost: Settlement | undefined = $derived(
@@ -421,8 +434,18 @@ export class ViraGameSession extends GameSession<ViraProjectedState, HydratedVir
         await this.applyAction(this.createPlayerAction(NameTrump, { suit }))
     }
 
+    async declareMisar() {
+        await this.applyAction(this.createPlayerAction(DeclareMisar, {}))
+    }
+
+    // In gask the cards chosen are those kept; the rest of the hand is discarded.
     async discardChosen() {
-        await this.applyAction(this.createPlayerAction(Discard, { cardIds: this.chosenCards }))
+        const chosen = this.chosenCards
+        const cardIds =
+            this.cardChoice?.kind === 'keep'
+                ? this.myHand.filter((cardId) => !chosen.includes(cardId))
+                : chosen
+        await this.applyAction(this.createPlayerAction(Discard, { cardIds }))
     }
 
     async exchangeChosen() {

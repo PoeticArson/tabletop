@@ -14,6 +14,7 @@
     const deal = $derived(gameSession.gameState.dealNumber())
 
     const choice = $derived(gameSession.cardChoice)
+    const keeping = $derived(choice?.kind === 'keep')
     const choosing = $derived(choice !== undefined || gameSession.playableCards.length > 0)
 
     // In a discard or exchange any card may be chosen, until as many are chosen as may be.
@@ -100,7 +101,8 @@
                         {cardId}
                         {selectable}
                         chosen={gameSession.pickedCard === cardId}
-                        marked={gameSession.chosenCards.includes(cardId)}
+                        marked={!keeping && gameSession.chosenCards.includes(cardId)}
+                        kept={keeping && gameSession.chosenCards.includes(cardId)}
                         dimmed={choosing && !selectable}
                         onclick={() => gameSession.clickCard(cardId)}
                     />

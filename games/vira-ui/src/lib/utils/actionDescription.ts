@@ -9,6 +9,7 @@ import {
     definitionOf,
     isBid,
     isDealHand,
+    isDeclareMisar,
     isDiscard,
     isEndHand,
     isExchange,
@@ -27,6 +28,7 @@ import {
     type ContractBid,
     type Exchange,
     type HydratedViraGameState,
+    type HandRecord,
     type HandResult
 } from '@tabletop/vira'
 import { capitalized, shortCard, suitName } from './cardFaces.js'
@@ -41,8 +43,15 @@ import {
 
 export type Names = { name: (playerId: string) => string }
 
-// The hand as an action found it: its declarer, and the contract bid (or upgraded to) so far.
-export type HandContext = { declarerId?: string; bid?: ContractBid }
+// The hand as an action found it: its declarer, the contract bid (or upgraded to) so far, and
+// whether the declarer has taken the whole stock.
+export type HandContext = { declarerId?: string; bid?: ContractBid; stockTaken?: boolean }
+
+// Gask: the cards the declarer keeps, discarding the rest, before taking the stock.
+function keptBeforeStock(hand: HandContext): number | undefined {
+    const keep = hand.bid === undefined ? undefined : definitionOf(hand.bid.contract).keep
+    return keep !== undefined && keep > 0 && !hand.stockTaken ? keep : undefined
+}
 
 // A line of history text, and the cards it names in order, which are drawn as small cards.
 export type ActionLine = { text: string; cardIds?: string[] }
@@ -83,8 +92,28 @@ export function handResultText({ record }: HandResult, names: Names): string {
     if (record.surrendered) {
         return `${declarer} surrendered ${contract} and ${moved}`
     }
-    const outcome = outcomeText(record.bid.contract, record.settlement.outcome)
+    const outcome = outcomeText(record.bid.contract, record.settlement.outcome, record.gaskMisar)
     return `${declarer} ${outcome} ${contract} with ${tricksText(record.declarerTricks)} and ${moved}`
+}
+
+// A won gök shows who passed it without the low guards it called for, and what that cost.
+export function thiefPassText(
+    record: Pick<HandRecord, 'thiefPasses' | 'thiefPenalty'>,
+    names: Names
+): string | undefined {
+    const penalty = record.thiefPenalty
+    if (penalty !== undefined) {
+        const pass = record.thiefPasses.find((thief) => thief.playerId === penalty.thiefId)
+        const guards = pass
+            ? `, holding low guards in ${pass.held} of the ${pass.needed} suits needed`
+            : ''
+        return `${names.name(penalty.thiefId)} passed the gök as a thief${guards}, and pays ${names.name(penalty.partnerId)} ${pinnarText(penalty.pinnar)}`
+    }
+    if (record.thiefPasses.length > 1) {
+        const thieves = record.thiefPasses.map((thief) => names.name(thief.playerId))
+        return `${thieves.join(' and ')} both passed the gök as thieves, so neither pays the other`
+    }
+    return undefined
 }
 
 export function antesText(antes: number): string {
@@ -97,6 +126,10 @@ function handEndLine(result: HandResult, names: Names): ActionLine {
     const parts = [`Hand over: ${handResultText(result, names)}`]
     if (result.record.antes > 0) {
         parts.push(antesText(result.record.antes))
+    }
+    const thieves = thiefPassText(result.record, names)
+    if (thieves !== undefined) {
+        parts.push(thieves)
     }
     if (result.unusedStock.length > 0) {
         parts.push(`Left in the stock: ${cardsText(result.unusedStock)}`)
@@ -179,9 +212,20 @@ export function actionLine(
                       text: `${capitalized(suitName(action.suit))} are trumps, ${soleTrumpReason(hand.bid)}`
                   }
         case isTakeStock(action):
-            return { text: `${declarer} picked up the stock` }
+            return hand.bid !== undefined && definitionOf(hand.bid.contract).keep === 0
+                ? { text: `${declarer} discarded their whole hand and picked up the stock` }
+                : { text: `${declarer} picked up the stock` }
+        case isDeclareMisar(action):
+            return { text: `${who} chose to play misär` }
         case isDiscard(action): {
             const cardIds = consultable.has(action.id) ? (action.cardIds ?? []) : []
+            const kept = keptBeforeStock(hand)
+            if (kept !== undefined) {
+                const keptText = `${who} kept ${cardCountText(kept)}`
+                return cardIds.length > 0
+                    ? { text: `${keptText} and discarded ${cardsText(cardIds)}`, cardIds }
+                    : { text: `${keptText} and discarded the rest` }
+            }
             return cardIds.length > 0
                 ? { text: `${who} discarded ${cardsText(cardIds)}`, cardIds }
                 : { text: `${who} discarded` }
@@ -224,6 +268,8 @@ export function handContextsAt(actions: readonly GameAction[]): HandContext[] {
             hand = { declarerId: action.playerId, bid: action.bid }
         } else if (isUpgrade(action)) {
             hand = { ...hand, bid: action.bid }
+        } else if (isTakeStock(action)) {
+            hand = { ...hand, stockTaken: true }
         }
         return before
     })

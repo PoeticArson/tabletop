@@ -1,6 +1,8 @@
 import {
     definitionOf,
     Exposure,
+    gaskMisarDefinition,
+    ThiefPenaltyPinnar,
     StockUse,
     SuitCategory,
     suitCategory,
@@ -9,7 +11,9 @@ import {
     type Contract,
     type ContractDefinition,
     type HydratedViraGameState,
-    type PoolRates
+    type MisarContractDefinition,
+    type PoolRates,
+    type SuitContractDefinition
 } from '@tabletop/vira'
 import { betarText, categoryName, contractName, pinnarText } from './contractText.js'
 
@@ -28,7 +32,31 @@ export function poolRatesText({ won, lost, codille }: PoolRates): string {
     return `won ${signedBetar('+', won)}, lost ${signedBetar('−', lost)}, codille ${signedBetar('−', codille)}`
 }
 
+// "take no trick with 12 cards at no trumps, your hand laid face up before the first lead".
+function gaskMisarText(misar: MisarContractDefinition): string {
+    const open =
+        misar.exposure === Exposure.Ouverte ? ', your hand laid face up before the first lead' : ''
+    return `take no trick with ${misar.cards} cards at no trumps${open}`
+}
+
+function gaskPlayed(definition: SuitContractDefinition): string {
+    const keep = definition.keep ?? 0
+    const take =
+        keep === 0
+            ? 'discard your whole hand and pick up the whole stock'
+            : `keep ${cardsText(keep)} of your hand, discard the rest and pick up the whole stock`
+    const goal = `name trumps, discard down to 13 and ${tricksGoal(definition.tricks)}`
+    const misar =
+        definition.misar === undefined
+            ? ''
+            : `, or, bid plain, play misär: ${gaskMisarText(gaskMisarDefinition(definition))}`
+    return `${take}. Then ${goal}${misar}. The opponents do not buy`
+}
+
 function howPlayed(definition: ContractDefinition): string {
+    if (definition.kind === 'misar' && definition.stock === StockUse.WholeStock) {
+        return `pick up the whole stock, discard 13 and ${gaskMisarText(definition)}. The opponents do not buy. Who passes it without the low guards it calls for pays their partner ${pinnarText(ThiefPenaltyPinnar)} if it is won, unless both did`
+    }
     if (definition.kind === 'misar') {
         const misar = `take no trick, playing ${definition.cards} cards at no trumps`
         if (definition.buy !== undefined) {
@@ -43,6 +71,9 @@ function howPlayed(definition: ContractDefinition): string {
                   ? '. Your hand is laid face up before the opponents buy'
                   : ''
         return `${discard}${misar}, without the stock; only the opponents buy${open}`
+    }
+    if (definition.keep !== undefined) {
+        return gaskPlayed(definition)
     }
     const goal = tricksGoal(definition.tricks)
     switch (definition.stock) {
@@ -67,7 +98,8 @@ function upgradeNote(definition: ContractDefinition): string {
     if (definition.upgrade === undefined) {
         return ''
     }
-    const kind = definition.kind === 'misar' ? 'köpmisär' : 'solo'
+    const kind =
+        definition.kind === 'misar' ? 'köpmisär' : definition.keep !== undefined ? 'gask' : 'solo'
     return ` Won, it may be upgraded to a higher ${kind}.`
 }
 
@@ -116,11 +148,13 @@ export function stakesOf(state: HydratedViraGameState): Stakes | undefined {
     if (bid === undefined) {
         return undefined
     }
-    const definition = definitionOf(bid.contract)
-    const goal =
-        definition.kind === 'misar'
-            ? `take no trick with ${definition.cards} cards`
-            : tricksGoal(definition.tricks)
+    const definition = state.definition()
+    const misarGoal = (cards: number) => `take no trick with ${cards} cards`
+    let goal =
+        definition.kind === 'misar' ? misarGoal(definition.cards) : tricksGoal(definition.tricks)
+    if (state.mayDeclareMisar()) {
+        goal = `${goal}, or ${misarGoal(gaskMisarDefinition(definition).cards)}`
+    }
     let pinnar: string
     if (definition.kind === 'misar') {
         pinnar = `${pinnarText(definition.pinnar)} each`

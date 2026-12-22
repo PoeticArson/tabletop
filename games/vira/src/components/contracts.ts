@@ -347,6 +347,12 @@ export function gaskMisarDefinition(definition: ContractDefinition): MisarContra
     }
 }
 
+// The contract as played: a gask played as a misär takes the misär's definition.
+export function playedDefinition(contract: Contract, gaskMisar: boolean): ContractDefinition {
+    const definition = definitionOf(contract)
+    return gaskMisar ? gaskMisarDefinition(definition) : definition
+}
+
 // Pagat: only a gask bid plain may be played as a misär.
 export function mayPlayGaskMisar(bid: ContractBid): boolean {
     const definition = definitionOf(bid.contract)

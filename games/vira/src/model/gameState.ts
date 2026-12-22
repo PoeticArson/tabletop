@@ -30,9 +30,9 @@ import {
     Contract,
     ContractBid,
     Exposure,
-    gaskMisarDefinition,
     mayPlayGaskMisar,
     offeredBids,
+    playedDefinition,
     sameBid,
     StockUse,
     definitionOf,
@@ -315,10 +315,8 @@ export class HydratedViraGameState
         return this.bid
     }
 
-    // A gask played as a misär takes the misär's definition.
     definition(): ContractDefinition {
-        const definition = definitionOf(this.currentBid().contract)
-        return this.gaskMisar ? gaskMisarDefinition(definition) : definition
+        return playedDefinition(this.currentBid().contract, this.gaskMisar)
     }
 
     isGask(): boolean {
@@ -392,7 +390,7 @@ export class HydratedViraGameState
 
     // Gask 1 to 6: the declarer chooses the cards to keep, and discards the rest.
     choosesCardsToKeep(): boolean {
-        return this.keeps() > 0 && this.discardsDue() > 0
+        return this.beforeTakingStock() && this.keeps() > 0 && this.discardsDue() > 0
     }
 
     private beforeTakingStock(): boolean {

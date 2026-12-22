@@ -9,7 +9,7 @@ import {
     suitedDeal,
     type TestSession
 } from '@tabletop/vira/testing'
-import { actionLine, handContextsAt, type Names } from './actionDescription.js'
+import { actionLine, handContextsAt, thiefPassText, type Names } from './actionDescription.js'
 
 const names: Names = {
     name: (playerId) => ({ p0: 'Anna', p1: 'Björn', p2: 'Cecilia' })[playerId] ?? playerId
@@ -81,5 +81,57 @@ describe('the history of the second-pass contracts', () => {
                 'Clubs are trumps, as turned'
             ])
         )
+    })
+})
+
+describe('the history of gask and gök', () => {
+    it('says what a gask declarer kept, took and chose', () => {
+        const session = startTestGame()
+        suitedDeal(session)
+        const forehand = forehandDeclares(session, {
+            contract: Contract.Gask2,
+            colour: BidColour.Plain
+        })
+        session.act(forehand, ActionType.Discard, {
+            cardIds: cards(Suit.Hearts, 'Q', 'J', '10', '9', '8', '7', '6', '5', '4', '3', '2')
+        })
+        session.act(forehand, ActionType.DeclareMisar)
+        expect(lines(session).slice(-4)).toEqual([
+            'Björn kept Gask 2',
+            'Björn kept 2 cards and discarded the rest',
+            'Björn picked up the stock',
+            'Björn chose to play misär'
+        ])
+    })
+
+    it('says a gask 0 declarer discarded their whole hand for the stock', () => {
+        const session = startTestGame()
+        suitedDeal(session)
+        forehandDeclares(session, { contract: Contract.Gask0, colour: BidColour.Plain })
+        expect(lines(session).at(-1)).toBe(
+            'Björn discarded their whole hand and picked up the stock'
+        )
+    })
+
+    it('names a thief and what they pay once a gök is won', () => {
+        const record = {
+            thiefPasses: [{ playerId: 'p2', needed: 2, held: 1 }],
+            thiefPenalty: { thiefId: 'p2', partnerId: 'p0', pinnar: 3 }
+        }
+        expect(thiefPassText(record, names)).toBe(
+            'Cecilia passed the gök as a thief, holding low guards in 1 of the 2 suits needed, and pays Anna 3 pinnar'
+        )
+        expect(
+            thiefPassText(
+                {
+                    thiefPasses: [
+                        { playerId: 'p2', needed: 2, held: 1 },
+                        { playerId: 'p0', needed: 1, held: 0 }
+                    ]
+                },
+                names
+            )
+        ).toBe('Cecilia and Anna both passed the gök as thieves, so neither pays the other')
+        expect(thiefPassText({ thiefPasses: [] }, names)).toBeUndefined()
     })
 })

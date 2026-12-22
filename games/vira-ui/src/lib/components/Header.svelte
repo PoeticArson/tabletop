@@ -13,7 +13,7 @@
         if (state.bid === undefined || declarerId === undefined) {
             return state.machineState === MachineState.Bidding ? 'Bidding' : undefined
         }
-        return `${gameSession.getPlayerName(declarerId)}: ${playedText(state.bid, state.trump)}`
+        return `${gameSession.getPlayerName(declarerId)}: ${playedText(state.bid, state.trump, state.gaskMisar)}`
     })
 </script>
 

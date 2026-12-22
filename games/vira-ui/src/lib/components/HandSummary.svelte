@@ -1,7 +1,7 @@
 <script lang="ts">
-    import { definitionOf, HandSize, Outcome, type HandResult } from '@tabletop/vira'
+    import { HandSize, Outcome, playedDefinition, type HandResult } from '@tabletop/vira'
     import { getGameSession } from '$lib/model/sessionContext.svelte.js'
-    import { antesText } from '$lib/utils/actionDescription.js'
+    import { antesText, thiefPassText } from '$lib/utils/actionDescription.js'
     import {
         betarText,
         outcomeText,
@@ -19,13 +19,14 @@
 
     const gameSession = getGameSession()
     const record = $derived(result.record)
-    const definition = $derived(definitionOf(record.bid.contract))
+    const definition = $derived(playedDefinition(record.bid.contract, record.gaskMisar))
+    const thieves = $derived(thiefPassText(record, gameSession.names))
     const declarer = $derived(gameSession.getPlayerName(record.declarerId))
     const handCards = $derived(definition.kind === 'misar' ? definition.cards : HandSize)
     const outcome = $derived(
         record.surrendered
             ? 'Surrendered'
-            : `${outcomeText(record.bid.contract, record.settlement.outcome)}`
+            : `${outcomeText(record.bid.contract, record.settlement.outcome, record.gaskMisar)}`
     )
     const tricks = $derived(
         definition.kind === 'suit'
@@ -54,9 +55,11 @@
         >
     </header>
     <p class="contract">
-        {declarer} played {playedText(record.bid, record.trump)}{record.secondExchange
-            ? ', after omköp'
-            : ''}.
+        {declarer} played {playedText(
+            record.bid,
+            record.trump,
+            record.gaskMisar
+        )}{record.secondExchange ? ', after omköp' : ''}.
     </p>
     <p class="outcome" class:won={record.settlement.outcome === Outcome.Won && !record.surrendered}>
         {outcome}{record.surrendered ? '' : `, with ${tricks}`}.
@@ -69,6 +72,9 @@
     <p>{declarer} {settlementText(record.settlement)}.</p>
     {#if record.antes > 0}
         <p class="note">{antesText(record.antes)}.</p>
+    {/if}
+    {#if thieves}
+        <p>{thieves}.</p>
     {/if}
 
     <table>
