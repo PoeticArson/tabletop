@@ -1,0 +1,241 @@
+{
+ "game": {
+  "id": "scenario-play-again-next",
+  "isPublic": false,
+  "status": "started",
+  "typeId": "cosmic-eidex",
+  "deleted": false,
+  "name": "Play again next",
+  "ownerId": "p0",
+  "players": [
+   {
+    "id": "p0",
+    "name": "Ana",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "p1",
+    "name": "Bruno",
+    "isHuman": true,
+    "status": "joined"
+   },
+   {
+    "id": "p2",
+    "name": "Carmen",
+    "isHuman": true,
+    "status": "joined"
+   }
+  ],
+  "config": {
+   "characters": false
+  },
+  "hotseat": false,
+  "winningPlayerIds": [],
+  "seed": 2893998418,
+  "activePlayerIds": [
+   "p2"
+  ],
+  "createdAt": "2026-12-31T06:47:10.658Z",
+  "storage": "remote",
+  "category": "standard",
+  "startedAt": "2026-12-31T06:47:10.658Z",
+  "protectedInformation": true,
+  "progress": {
+   "fraction": 0,
+   "label": "Hand 1 · leader has 0 of 7"
+  }
+ },
+ "state": {
+  "systemVersion": 3,
+  "id": "cWAgLdidpNnzqLORbUp1u",
+  "gameId": "scenario-play-again-next",
+  "seed": 2893998418,
+  "prng": {
+   "seed": 2893998418,
+   "invocations": 4
+  },
+  "protectedPrng": {
+   "algorithm": "chacha20-v1",
+   "seed": "8691d0afce6c046abec670576fc5e6da807eeb800490ce38e907d3d60747ee0d",
+   "invocations": 35
+  },
+  "masterSeed": "00000000000000000000000000000000",
+  "activePlayerIds": [
+   "p2"
+  ],
+  "winningPlayerIds": [],
+  "actionCount": 0,
+  "actionChecksum": 0,
+  "players": [
+   {
+    "playerId": "p0",
+    "color": "blue",
+    "hand": [],
+    "handCount": 0,
+    "buried": [
+     "stars-J"
+    ],
+    "buriedCount": 1,
+    "victoryPoints": 2
+   },
+   {
+    "playerId": "p1",
+    "color": "green",
+    "hand": [],
+    "handCount": 0,
+    "buried": [
+     "lizards-K"
+    ],
+    "buriedCount": 1,
+    "victoryPoints": 6
+   },
+   {
+    "playerId": "p2",
+    "color": "red",
+    "hand": [
+     "hearts-7"
+    ],
+    "handCount": 1,
+    "buried": [
+     "hearts-A"
+    ],
+    "buriedCount": 1,
+    "victoryPoints": 6
+   }
+  ],
+  "machineState": "Playing",
+  "turnManager": {
+   "series": [
+    {
+     "type": "turn",
+     "playerId": "p2",
+     "start": 0
+    }
+   ],
+   "turnOrder": [
+    "p0",
+    "p1",
+    "p2"
+   ],
+   "turnCounts": {
+    "p0": 6,
+    "p1": 6,
+    "p2": 5
+   }
+  },
+  "roundManager": {
+   "series": [
+    {
+     "type": "round",
+     "start": 0,
+     "number": 1
+    }
+   ]
+  },
+  "dealerId": "p2",
+  "turnedCard": "stars-7",
+  "tricks": [
+   {
+    "plays": [
+     {
+      "playerId": "p0",
+      "cardId": "stars-9"
+     },
+     {
+      "playerId": "p1",
+      "cardId": "stars-10"
+     },
+     {
+      "playerId": "p2",
+      "cardId": "stars-K"
+     }
+    ],
+    "winnerId": "p0"
+   },
+   {
+    "plays": [
+     {
+      "playerId": "p0",
+      "cardId": "stars-A"
+     },
+     {
+      "playerId": "p1",
+      "cardId": "stars-8"
+     },
+     {
+      "playerId": "p2",
+      "cardId": "stars-7"
+     }
+    ],
+    "winnerId": "p0"
+   },
+   {
+    "plays": [
+     {
+      "playerId": "p0",
+      "cardId": "ravens-A"
+     },
+     {
+      "playerId": "p1",
+      "cardId": "ravens-10"
+     },
+     {
+      "playerId": "p2",
+      "cardId": "ravens-6"
+     }
+    ],
+    "winnerId": "p0"
+   },
+   {
+    "plays": [
+     {
+      "playerId": "p0",
+      "cardId": "hearts-K"
+     },
+     {
+      "playerId": "p1",
+      "cardId": "hearts-10"
+     },
+     {
+      "playerId": "p2",
+      "cardId": "hearts-6"
+     }
+    ],
+    "winnerId": "p0"
+   },
+   {
+    "plays": [
+     {
+      "playerId": "p0",
+      "cardId": "lizards-A"
+     },
+     {
+      "playerId": "p1",
+      "cardId": "lizards-10"
+     },
+     {
+      "playerId": "p2",
+      "cardId": "lizards-6"
+     }
+    ],
+    "winnerId": "p0"
+   }
+  ],
+  "turnedCardHolderId": "p2",
+  "trick": {
+   "leaderId": "p0",
+   "plays": [
+    {
+     "playerId": "p0",
+     "cardId": "hearts-J"
+    },
+    {
+     "playerId": "p1",
+     "cardId": "stars-6"
+    }
+   ]
+  }
+ },
+ "actions": []
+}
